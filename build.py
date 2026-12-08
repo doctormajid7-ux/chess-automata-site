@@ -19,7 +19,13 @@ NAMES = {
     "ja": "日本語", "ko": "한국어", "zh-Hans": "简体中文", "zh-Hant": "繁體中文",
 }
 RTL = {"ar"}
-TRAILERS = {"fr": "video/trailer_fr.mp4"}  # ponytail: other languages get the English trailer; add theirs here
+# The trailer is dubbed in eleven languages; other pages play the English one.
+# 720p60, ~1 Mbit/s, cut from trailer/out/trailer_<lang>.mp4 with:
+#   ffmpeg -i trailer/out/trailer_de.mp4 -vf scale=1280:720:flags=lanczos -c:v libx264 \
+#     -preset medium -crf 27 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart video/trailer_de.mp4
+TRAILERS = {c: f"video/trailer_{c}.mp4" for c in ("de", "es", "fr", "hi", "it", "ja", "ko", "pt", "ru", "zh-Hans")}
+TRAILERS["zh-Hant"] = "video/trailer_zh-Hans.mp4"  # Mandarin dub, same as the game's own fallback
+DEFAULT_TRAILER = "video/trailer_en.mp4"
 STEAM = "STEAM_URL"  # replace with the store page address once it exists
 TAG = re.compile(r"</?[a-z]+>")
 
@@ -61,7 +67,7 @@ document.querySelector('.nav select').addEventListener('change',function(e){try{
         redirect = """<script>document.querySelector('.nav select').addEventListener('change',function(e){try{localStorage.setItem('lang',e.target.selectedOptions[0].lang)}catch(x){}});</script>"""
     values = {**t, "lang": code, "dir": "rtl" if code in RTL else "ltr", "languages": options,
               "alternates": alternates, "redirect": redirect, "steam": STEAM,
-              "trailer.file": TRAILERS.get(code, "video/trailer_en.mp4")}
+              "trailer.file": TRAILERS.get(code, DEFAULT_TRAILER)}
     # Text in attributes (alt, meta) must not carry markup or quotes.
     attr = {"meta.description", "meta.og", "nav.language"} | {k for k in t if k.startswith(("alt.", "room."))}
     for k in attr & t.keys():
