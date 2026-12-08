@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="vi" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Automata</title>
+<meta name="description" content="Trò chơi cờ vua 3D với những cỗ máy tự động đầy cá tính. 27 căn phòng, 24 nhân vật, 360 bài học, 842 câu đố và một bộ máy luật chơi theo đúng Luật cờ vua của FIDE. PC, Steam Deck, PCVR và Android.">
+<meta property="og:title" content="Chess Automata">
+<meta property="og:description" content="Một chiếc bàn. Một cỗ máy. Một ván cờ thật sự.">
+<meta property="og:image" content="img/poster.webp">
+<link rel="icon" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#120d09; --bg2:#1b140e; --paper:#efe4cf; --ink:#e9dcc4; --muted:#b5a48a;
+  --gold:#d6a85a; --gold2:#f0cf8e; --line:rgba(214,168,90,.22);
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:"Source Sans 3",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 var(--sans);overflow-x:hidden}
+img,video{display:block;max-width:100%}
+a{color:var(--gold2)}
+h1,h2,h3{font-variant-numeric:lining-nums;font-family:var(--serif);font-weight:600;line-height:1.1;margin:0 0 .5em;color:var(--paper)}
+h2{font-size:clamp(34px,5vw,56px)}
+h3{font-size:26px}
+p{margin:0 0 1em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.eyebrow{font:600 13px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.lede{font-size:21px;color:var(--ink);max-width:640px}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;font:600 16px/1 var(--sans);text-decoration:none;transition:transform .15s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn-gold{background:var(--gold);color:#1a120a}
+.btn-gold:hover{background:var(--gold2)}
+.btn-ghost{border:1px solid var(--line);color:var(--paper)}
+.btn-ghost:hover{background:rgba(214,168,90,.1)}
+
+/* Haut de page */
+.nav{position:fixed;inset:0 0 auto;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 24px;background:linear-gradient(#120d09cc,#120d0900)}
+.nav b{font:600 22px var(--serif);color:var(--paper);letter-spacing:.04em}
+.nav a.btn{padding:10px 18px;font-size:14px}
+.hero{position:relative;min-height:min(100svh,1000px);display:flex;align-items:flex-end;overflow:hidden}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#120d0933 0%,#120d0900 40%,#120d09ee 88%,var(--bg) 100%)}
+.hero .wrap{position:relative;z-index:1;padding-bottom:9vh;width:100%}
+.hero h1{font-size:clamp(56px,10vw,128px);letter-spacing:.02em;margin-bottom:.15em;color:var(--gold2);text-shadow:0 2px 30px #000}
+.hero .lede{font-size:clamp(20px,2.4vw,26px);text-shadow:0 1px 12px #000}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin:28px 0 22px}
+.platforms{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* Sections */
+section{padding:clamp(80px,12vw,140px) 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,80px);align-items:center}
+.split.rev>:first-child{order:2}
+.shot{border-radius:10px;overflow:hidden;box-shadow:0 30px 80px -20px #000;border:1px solid var(--line)}
+.shot video,.shot img{width:100%}
+.list{list-style:none;padding:0;margin:24px 0 0}
+.list li{padding:12px 0 12px 30px;border-top:1px solid var(--line);position:relative}
+.list li::before{content:"♞";position:absolute;left:0;color:var(--gold)}
+.band{background:var(--bg2);border-block:1px solid var(--line)}
+
+/* Chiffres */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:48px}
+.stats div{background:var(--bg);padding:26px 20px}
+.stats b{font-variant-numeric:lining-nums;display:block;font:600 44px/1 var(--serif);color:var(--gold2)}
+.stats span{font-size:15px;color:var(--muted)}
+
+/* Galerie */
+.gallery{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:48px}
+.gallery figure{margin:0;position:relative;border-radius:8px;overflow:hidden;grid-column:span 2}
+.gallery figure.big{grid-column:span 3}
+.gallery img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .5s}
+.gallery figure:hover img{transform:scale(1.04)}
+.gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 8px;font-size:14px;background:linear-gradient(#0000,#000c)}
+
+/* Modes */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+.mode{border:1px solid var(--line);border-radius:10px;padding:24px;background:#ffffff05}
+.mode h3{font-size:24px;color:var(--gold2)}
+.mode p{margin:0;color:var(--muted);font-size:16px}
+
+/* Technique */
+.tech{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:40px}
+.tech .mode p{color:var(--ink)}
+code{font-size:.9em;color:var(--gold2)}
+
+/* Bande-annonce */
+.trailer{max-width:1000px;margin:40px auto 0}
+.trailer video{width:100%;border-radius:10px;border:1px solid var(--line)}
+
+/* Fin */
+.final{text-align:center}
+.final .lede{margin:0 auto}
+.final .cta{justify-content:center}
+footer{padding:40px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+
+@media (max-width:860px){
+  .split{grid-template-columns:1fr}
+  .split.rev>:first-child{order:0}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .gallery{grid-template-columns:1fr 1fr}
+  .gallery figure,.gallery figure.big{grid-column:span 1}
+  .modes,.tech{grid-template-columns:1fr}
+}
+@media (max-width:480px){
+  .wrap{padding:0 16px}
+  .nav{padding:12px 16px}
+  .nav a.btn{display:none}
+  .gallery{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .gallery img{transition:none}
+}
+.nav-r{display:flex;gap:10px;align-items:center}
+.nav select{background:#120d09cc;color:var(--paper);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font:14px var(--sans)}
+[dir=rtl] .list li{padding:12px 30px 12px 0}
+[dir=rtl] .list li::before{left:auto;right:0}
+</style>
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="fr" href="fr.html">
+<link rel="alternate" hreflang="de" href="de.html">
+<link rel="alternate" hreflang="es" href="es.html">
+<link rel="alternate" hreflang="it" href="it.html">
+<link rel="alternate" hreflang="pt" href="pt.html">
+<link rel="alternate" hreflang="nl" href="nl.html">
+<link rel="alternate" hreflang="pl" href="pl.html">
+<link rel="alternate" hreflang="cs" href="cs.html">
+<link rel="alternate" hreflang="sk" href="sk.html">
+<link rel="alternate" hreflang="sl" href="sl.html">
+<link rel="alternate" hreflang="hr" href="hr.html">
+<link rel="alternate" hreflang="hu" href="hu.html">
+<link rel="alternate" hreflang="ro" href="ro.html">
+<link rel="alternate" hreflang="bg" href="bg.html">
+<link rel="alternate" hreflang="el" href="el.html">
+<link rel="alternate" hreflang="ru" href="ru.html">
+<link rel="alternate" hreflang="uk" href="uk.html">
+<link rel="alternate" hreflang="lt" href="lt.html">
+<link rel="alternate" hreflang="lv" href="lv.html">
+<link rel="alternate" hreflang="et" href="et.html">
+<link rel="alternate" hreflang="fi" href="fi.html">
+<link rel="alternate" hreflang="sv" href="sv.html">
+<link rel="alternate" hreflang="da" href="da.html">
+<link rel="alternate" hreflang="tr" href="tr.html">
+<link rel="alternate" hreflang="ar" href="ar.html">
+<link rel="alternate" hreflang="hi" href="hi.html">
+<link rel="alternate" hreflang="id" href="id.html">
+<link rel="alternate" hreflang="vi" href="vi.html">
+<link rel="alternate" hreflang="ja" href="ja.html">
+<link rel="alternate" hreflang="ko" href="ko.html">
+<link rel="alternate" hreflang="zh-Hans" href="zh-Hans.html">
+<link rel="alternate" hreflang="zh-Hant" href="zh-Hant.html">
+</head>
+<body>
+
+<nav class="nav">
+  <b>Chess Automata</b>
+  <div class="nav-r">
+    <select aria-label="Ngôn ngữ" onchange="location.href=this.value"><option value="index.html" lang="en">English</option><option value="fr.html" lang="fr">Français</option><option value="de.html" lang="de">Deutsch</option><option value="es.html" lang="es">Español</option><option value="it.html" lang="it">Italiano</option><option value="pt.html" lang="pt">Português</option><option value="nl.html" lang="nl">Nederlands</option><option value="pl.html" lang="pl">Polski</option><option value="cs.html" lang="cs">Čeština</option><option value="sk.html" lang="sk">Slovenčina</option><option value="sl.html" lang="sl">Slovenščina</option><option value="hr.html" lang="hr">Hrvatski</option><option value="hu.html" lang="hu">Magyar</option><option value="ro.html" lang="ro">Română</option><option value="bg.html" lang="bg">Български</option><option value="el.html" lang="el">Ελληνικά</option><option value="ru.html" lang="ru">Русский</option><option value="uk.html" lang="uk">Українська</option><option value="lt.html" lang="lt">Lietuvių</option><option value="lv.html" lang="lv">Latviešu</option><option value="et.html" lang="et">Eesti</option><option value="fi.html" lang="fi">Suomi</option><option value="sv.html" lang="sv">Svenska</option><option value="da.html" lang="da">Dansk</option><option value="tr.html" lang="tr">Türkçe</option><option value="ar.html" lang="ar">العربية</option><option value="hi.html" lang="hi">हिन्दी</option><option value="id.html" lang="id">Bahasa Indonesia</option><option value="vi.html" selected lang="vi">Tiếng Việt</option><option value="ja.html" lang="ja">日本語</option><option value="ko.html" lang="ko">한국어</option><option value="zh-Hans.html" lang="zh-Hans">简体中文</option><option value="zh-Hant.html" lang="zh-Hant">繁體中文</option></select>
+    <a class="btn btn-gold" href="STEAM_URL">Danh sách ước trên Steam</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <video autoplay muted loop playsinline poster="img/poster.webp" aria-hidden="true">
+    <source src="video/eveil.mp4" type="video/mp4">
+  </video>
+  <div class="wrap">
+    <div class="eyebrow">Trò chơi cờ vua 3D</div>
+    <h1>Chess Automata</h1>
+    <p class="lede">Một chiếc bàn, một ngọn đèn, một chiếc đồng hồ cờ. Đối diện bạn, một cỗ máy tự động bắt tay bạn, suy nghĩ, do dự, ghi lại từng nước đi… và chơi thật sự.</p>
+    <div class="cta">
+      <a class="btn btn-gold" href="STEAM_URL">Thêm vào danh sách ước</a>
+      <a class="btn btn-ghost" href="#trailer">▶ Xem trailer</a>
+    </div>
+    <div class="platforms">Windows · Linux · Steam Deck · PCVR · Android — tháng 12/2026 / tháng 1/2027</div>
+  </div>
+</header>
+
+<section id="alive">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">Một ai đó ở phía bên kia bàn cờ</div>
+      <h2>Đây không phải một màn hình. Đây là một đối thủ.</h2>
+      <p class="lede">Trên một trang web cờ vua, đối thủ của bạn chỉ là một cái tên. Ở đây, nó ngồi cùng bàn với bạn.</p>
+      <ul class="list">
+        <li>Nó chào bạn bằng một <b>cái bắt tay</b>, với tay lấy quân cờ, đặt chúng xuống và <b>nhấn đồng hồ</b>.</li>
+        <li>Nó <b>nhìn bạn</b>, suy nghĩ, đôi khi cử động hơi cứng nhắc hoặc do dự: đó là một cỗ máy, và bạn cảm nhận được điều đó.</li>
+        <li>Nó <b>ghi lại từng nước đi</b> vào biên bản của mình, bút cầm trên tay.</li>
+        <li>Mỗi cỗ máy có một cái tên, một câu chuyện và một tính cách: Sir Sprocket, Bà Dây Cót, Thuyền trưởng Nemo, mèo Pawsy, Becquerel chú rô-bốt hạt nhân…</li>
+      </ul>
+    </div>
+    <div class="shot"><img src="img/a2_eveil.webp" alt="Một cỗ máy bằng gỗ và đồng thau tỉnh dậy trước mặt người chơi, trong ánh sáng của ngọn đèn." loading="lazy"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split rev">
+    <div>
+      <div class="eyebrow">Và nếu bạn nhấp vào nó…</div>
+      <h2>132 phản ứng nhỏ để khám phá.</h2>
+      <p>Chú gấu trúc rút một cây tre ra khỏi đầu. Chú khỉ đột hơi nước huýt sáo khi ván cờ xoay chiều bất lợi cho bạn. Sói Tuyết run rẩy cho đến khi hai cột băng mọc ra từ mũi. Những chú bồ câu đậu xuống trên Hoàng đế Đồng.</p>
+      <p class="muted">Trong ván đấu, chúng vẫn ngoan ngoãn. Giữa các nước đi, chúng còn vài bất ngờ dành cho bạn.</p>
+    </div>
+    <div class="shot">
+      <video autoplay muted loop playsinline poster="img/j_panda_automaton.webp" aria-label="Cỗ máy gấu trúc đẩy một cây tre co giãn ra khỏi đầu.">
+        <source src="video/gag.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section id="serious">
+  <div class="wrap split">
+    <div class="shot"><img src="img/analyse.webp" alt="Xem lại một ván đấu trong Cabin Alaska, với danh sách nước đi và độ chính xác của mỗi bên." loading="lazy"></div>
+    <div>
+      <div class="eyebrow">Nghiêm túc khi cần thiết</div>
+      <h2>Duyên dáng như một món đồ chơi. Chuẩn mực như một câu lạc bộ.</h2>
+      <p class="lede">Dưới lớp đồng thau và bánh răng, đó là một ván cờ vua thật sự.</p>
+      <ul class="list">
+        <li><b>Luật chơi theo FIDE</b>: nhập thành, bắt tốt qua đường, phong cấp, hòa pat, thế cờ chết, lặp lại, luật 50 và 75 nước, hết giờ.</li>
+        <li><b>9 cấp độ</b>, từ người mới chơi đến Stockfish hết công suất, hoặc một thiết lập riêng.</li>
+        <li><b>Một chiếc đồng hồ cờ thật</b>: từ 1 đến 30 phút, có hoặc không cộng thêm thời gian. Luật “chạm quân nào, đi quân đó” là tùy chọn.</li>
+        <li><b>Phân tích</b> ván đấu của bạn và nhập <b>PGN</b>: những khoảnh khắc then chốt, sai lầm, nước đi hay nhất.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split rev">
+    <div>
+      <div class="eyebrow">Học mà không chán</div>
+      <h2>Một huấn luyện viên biết chỉ, biết nói, biết giảng.</h2>
+      <p>Anh ấy chỉ vào các ô và bình luận ván đấu của bạn thành tiếng. Giọng đọc chạy <b>trên máy của bạn, không cần mạng</b>, và cách phát âm được kiểm tra theo từng ngôn ngữ.</p>
+      <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+        <div><b>360</b><span>bài học: khai cuộc, bẫy, chiến thuật</span></div>
+        <div><b>842</b><span>câu đố, với quân Trắng hoặc quân Đen</span></div>
+        <div><b>33</b><span>ngôn ngữ, văn bản và giọng nói</span></div>
+      </div>
+    </div>
+    <div class="shot"><img src="img/coach.webp" alt="Huấn luyện viên giải thích cách một quân cờ di chuyển bằng cách chỉ vào các ô trên bàn cờ." loading="lazy"></div>
+  </div>
+</section>
+
+<section id="variety">
+  <div class="wrap">
+    <div class="eyebrow">Không bao giờ có hai chiếc bàn giống nhau</div>
+    <h2>Đổi không gian như đổi khai cuộc.</h2>
+    <p class="lede">Tối nay, một ván nhanh trong toa tàu dưới cơn mưa. Ngày mai, một cuộc suy nghĩ dài trong phòng khách Nautilus. Mọi thứ kết hợp với nhau: căn phòng, đối thủ, quân cờ, bàn cờ, chiếc bàn, ngọn đèn, đồng hồ, thời điểm trong ngày và thời tiết.</p>
+
+    <div class="stats">
+      <div><b>27</b><span>căn phòng, từ Cabin Alaska đến khoang quỹ đạo</span></div>
+      <div><b>24</b><span>nhân vật và 109 biến thể</span></div>
+      <div><b>58</b><span>bộ quân cờ · 42 bàn cờ</span></div>
+      <div><b>18</b><span>bàn · 31 ngọn đèn · 12 đồng hồ</span></div>
+    </div>
+
+    <div class="gallery">
+      <figure class="big"><img src="img/salle-nautilus.webp" alt="Phòng khách Nautilus" loading="lazy"><figcaption>Phòng khách Nautilus</figcaption></figure>
+      <figure class="big"><img src="img/salle-wagon.webp" alt="Toa tàu hỏa" loading="lazy"><figcaption>Toa tàu hỏa</figcaption></figure>
+      <figure><img src="img/b11_airship.webp" alt="Khí cầu" loading="lazy"><figcaption>Khí cầu</figcaption></figure>
+      <figure><img src="img/b18_yacht.webp" alt="Du thuyền" loading="lazy"><figcaption>Du thuyền</figcaption></figure>
+      <figure><img src="img/b16_temple.webp" alt="Đền chìm" loading="lazy"><figcaption>Đền chìm</figcaption></figure>
+      <figure><img src="img/salle-orbitale.webp" alt="Khoang quỹ đạo" loading="lazy"><figcaption>Khoang quỹ đạo</figcaption></figure>
+      <figure><img src="img/d2_pluie.webp" alt="Quán cà phê Paris" loading="lazy"><figcaption>Quán cà phê Paris</figcaption></figure>
+      <figure><img src="img/salle-abri.webp" alt="Hầm trú ẩn" loading="lazy"><figcaption>Hầm trú ẩn</figcaption></figure>
+      <figure class="big"><img src="img/d4_orage.webp" alt="Thời gian và thời tiết trực tiếp" loading="lazy"><figcaption>Thời gian và thời tiết trực tiếp</figcaption></figure>
+      <figure class="big"><img src="img/c12_glow.webp" alt="Quân cờ phát sáng trong bóng tối" loading="lazy"><figcaption>Quân cờ phát sáng trong bóng tối</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split">
+    <div class="shot"><img src="img/k_pieces.webp" alt="Xưởng Tùy chỉnh: chọn quân cờ, chất liệu và màu sắc." loading="lazy"></div>
+    <div>
+      <div class="eyebrow">Tùy chỉnh</div>
+      <h2>Bộ cờ của bạn, chất liệu của bạn, ánh sáng của bạn.</h2>
+      <p>Chơi để mở khóa xưởng: chọn trong <b>178 chất liệu</b>, từ vàng đến neon, qua ngọc bích, sứ và gỗ hồng, cho quân cờ, bàn cờ, chiếc bàn và đồng hồ của bạn. Chỉnh ngọn đèn: độ sáng, màu sắc, hướng chiếu.</p>
+      <p>Bạn còn chọn <b>ngoại hình của chính mình</b>: đôi tay và cơ thể bạn bên bàn cờ thay đổi theo.</p>
+      <p class="muted">Và nếu thế vẫn chưa đủ, trò chơi mở với <b>mod</b>: phòng, quân cờ, nhân vật, đèn và đồng hồ dưới dạng mô hình GLB và JSON, không cần một dòng mã nào.</p>
+    </div>
+  </div>
+</section>
+
+<section id="modes">
+  <div class="wrap">
+    <div class="eyebrow">Sáu cách chơi</div>
+    <h2>Một chiếc bàn cho mọi tâm trạng.</h2>
+    <div class="modes">
+      <div class="mode"><h3>Ván đấu</h3><p>Đối thủ của bạn, cấp độ của bạn, thời gian của bạn. Sau đó chỉ còn bạn và bàn cờ.</p></div>
+      <div class="mode"><h3>Ván đấu có huấn luyện viên</h3><p>Huấn luyện viên bình luận những khoảnh khắc quan trọng, mà không chơi thay bạn.</p></div>
+      <div class="mode"><h3>Bài học</h3><p>Luật chơi từ đầu, rồi khai cuộc, bẫy và các chủ đề chiến thuật, được trình bày trên bàn cờ.</p></div>
+      <div class="mode"><h3>Câu đố</h3><p>Lọc theo chủ đề, theo bên hoặc theo điểm yếu của bạn. Tiến độ của bạn được lưu lại.</p></div>
+      <div class="mode"><h3>Hai người chơi</h3><p>Trên cùng một màn hình, đổi chỗ cho nhau, hoặc qua mạng cục bộ bằng địa chỉ IP.</p></div>
+      <div class="mode"><h3>Phân tích</h3><p>Xem lại một ván đã lưu hoặc nhập từ PGN và thấy những gì lẽ ra có thể đi.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tech">
+  <div class="wrap">
+    <div class="eyebrow">Dưới nắp ca-pô</div>
+    <h2>Dành cho những ai muốn biết.</h2>
+    <div class="tech">
+      <div class="mode"><h3>Một bộ máy luật chơi viết riêng cho trò chơi</h3><p>Một thư viện C++17 viết từ đầu tạo ra các nước đi hợp lệ và trọng tài ván đấu. Nó được kiểm chứng bằng các bài kiểm tra <i>perft</i> tham chiếu: <b>4.865.609 thế cờ ở độ sâu 5 trong chưa đầy một giây</b>, không một sai lệch.</p></div>
+      <div class="mode"><h3>Luật cờ vua của FIDE</h3><p>Không nhập thành khi đang bị chiếu hay đi qua ô bị tấn công, bắt tốt qua đường (kể cả khi tốt đang bị ghim), phong cấp thành quân khác Hậu, hòa pat, chiếu bí, thế cờ chết (không đủ quân, tượng cùng màu, tường tốt bị khóa), lặp lại ba lần và năm lần, luật 50 và 75 nước. Khi hết giờ, ván cờ hòa nếu đối thủ không thể chiếu bí (điều 6.9). Lặp lại ba lần và luật 50 nước được áp dụng tự động: không cần phải yêu cầu.</p></div>
+      <div class="mode"><h3>Stockfish lo phần suy nghĩ</h3><p>Những quyết định của cỗ máy và phần phân tích đến từ Stockfish, bị hãm lại ở các cấp độ dễ và thả hết ở cấp cuối. Một thử thách thật sự cho tất cả mọi người, từ người mới chơi đến người chơi câu lạc bộ.</p></div>
+      <div class="mode"><h3>Một thế giới được dựng bằng script</h3><p>Phòng, cỗ máy, đồ đạc và quân cờ được tạo ra bằng mã, cả những cử chỉ của chúng. Kết xuất bằng Godot, lên đến 144 khung hình mỗi giây trên điện thoại, giọng nói được tổng hợp cục bộ, không cần tài khoản hay kết nối.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="trailer">
+  <div class="wrap" style="text-align:center">
+    <div class="eyebrow">Trailer</div>
+    <h2>Hai phút, hai mươi căn phòng, một ván cờ bất hủ.</h2>
+    <p class="lede" style="margin:0 auto">Ván cờ Opera của Morphy (Paris, 1858), được chơi lại từng nước xuyên suốt trò chơi.</p>
+    <div class="trailer">
+      <video controls preload="none" poster="img/f3_mat.webp">
+        <source src="video/trailer_en.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section class="band final">
+  <div class="wrap">
+    <h2>Chỗ của bạn là ở bàn cờ.</h2>
+    <p class="lede">Chess Automata ra mắt trong khoảng tháng 12/2026 đến tháng 1/2027 trên Windows, Linux, Steam Deck và thực tế ảo trên PC, cùng với Android.</p>
+    <div class="cta">
+      <a class="btn btn-gold" href="STEAM_URL">Thêm vào danh sách ước Steam của tôi</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Chess Automata</span>
+    <span>Làm bằng Godot · Phân tích bởi Stockfish (GPL)</span>
+  </div>
+</footer>
+<script>document.querySelector('.nav select').addEventListener('change',function(e){try{localStorage.setItem('lang',e.target.selectedOptions[0].lang)}catch(x){}});</script>
+</body>
+</html>

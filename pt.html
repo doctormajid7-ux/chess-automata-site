@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="pt" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Automata</title>
+<meta name="description" content="Um jogo de xadrez em 3D contra autómatos com verdadeiro carácter. 27 salas, 24 personagens, 360 lições, 842 puzzles e um motor fiel às Leis do Xadrez da FIDE. PC, Steam Deck, PCVR e Android.">
+<meta property="og:title" content="Chess Automata">
+<meta property="og:description" content="Uma mesa. Um autómato. Uma verdadeira partida de xadrez.">
+<meta property="og:image" content="img/poster.webp">
+<link rel="icon" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#120d09; --bg2:#1b140e; --paper:#efe4cf; --ink:#e9dcc4; --muted:#b5a48a;
+  --gold:#d6a85a; --gold2:#f0cf8e; --line:rgba(214,168,90,.22);
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:"Source Sans 3",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 var(--sans);overflow-x:hidden}
+img,video{display:block;max-width:100%}
+a{color:var(--gold2)}
+h1,h2,h3{font-variant-numeric:lining-nums;font-family:var(--serif);font-weight:600;line-height:1.1;margin:0 0 .5em;color:var(--paper)}
+h2{font-size:clamp(34px,5vw,56px)}
+h3{font-size:26px}
+p{margin:0 0 1em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.eyebrow{font:600 13px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.lede{font-size:21px;color:var(--ink);max-width:640px}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;font:600 16px/1 var(--sans);text-decoration:none;transition:transform .15s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn-gold{background:var(--gold);color:#1a120a}
+.btn-gold:hover{background:var(--gold2)}
+.btn-ghost{border:1px solid var(--line);color:var(--paper)}
+.btn-ghost:hover{background:rgba(214,168,90,.1)}
+
+/* Haut de page */
+.nav{position:fixed;inset:0 0 auto;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 24px;background:linear-gradient(#120d09cc,#120d0900)}
+.nav b{font:600 22px var(--serif);color:var(--paper);letter-spacing:.04em}
+.nav a.btn{padding:10px 18px;font-size:14px}
+.hero{position:relative;min-height:min(100svh,1000px);display:flex;align-items:flex-end;overflow:hidden}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#120d0933 0%,#120d0900 40%,#120d09ee 88%,var(--bg) 100%)}
+.hero .wrap{position:relative;z-index:1;padding-bottom:9vh;width:100%}
+.hero h1{font-size:clamp(56px,10vw,128px);letter-spacing:.02em;margin-bottom:.15em;color:var(--gold2);text-shadow:0 2px 30px #000}
+.hero .lede{font-size:clamp(20px,2.4vw,26px);text-shadow:0 1px 12px #000}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin:28px 0 22px}
+.platforms{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* Sections */
+section{padding:clamp(80px,12vw,140px) 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,80px);align-items:center}
+.split.rev>:first-child{order:2}
+.shot{border-radius:10px;overflow:hidden;box-shadow:0 30px 80px -20px #000;border:1px solid var(--line)}
+.shot video,.shot img{width:100%}
+.list{list-style:none;padding:0;margin:24px 0 0}
+.list li{padding:12px 0 12px 30px;border-top:1px solid var(--line);position:relative}
+.list li::before{content:"♞";position:absolute;left:0;color:var(--gold)}
+.band{background:var(--bg2);border-block:1px solid var(--line)}
+
+/* Chiffres */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:48px}
+.stats div{background:var(--bg);padding:26px 20px}
+.stats b{font-variant-numeric:lining-nums;display:block;font:600 44px/1 var(--serif);color:var(--gold2)}
+.stats span{font-size:15px;color:var(--muted)}
+
+/* Galerie */
+.gallery{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:48px}
+.gallery figure{margin:0;position:relative;border-radius:8px;overflow:hidden;grid-column:span 2}
+.gallery figure.big{grid-column:span 3}
+.gallery img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .5s}
+.gallery figure:hover img{transform:scale(1.04)}
+.gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 8px;font-size:14px;background:linear-gradient(#0000,#000c)}
+
+/* Modes */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+.mode{border:1px solid var(--line);border-radius:10px;padding:24px;background:#ffffff05}
+.mode h3{font-size:24px;color:var(--gold2)}
+.mode p{margin:0;color:var(--muted);font-size:16px}
+
+/* Technique */
+.tech{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:40px}
+.tech .mode p{color:var(--ink)}
+code{font-size:.9em;color:var(--gold2)}
+
+/* Bande-annonce */
+.trailer{max-width:1000px;margin:40px auto 0}
+.trailer video{width:100%;border-radius:10px;border:1px solid var(--line)}
+
+/* Fin */
+.final{text-align:center}
+.final .lede{margin:0 auto}
+.final .cta{justify-content:center}
+footer{padding:40px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+
+@media (max-width:860px){
+  .split{grid-template-columns:1fr}
+  .split.rev>:first-child{order:0}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .gallery{grid-template-columns:1fr 1fr}
+  .gallery figure,.gallery figure.big{grid-column:span 1}
+  .modes,.tech{grid-template-columns:1fr}
+}
+@media (max-width:480px){
+  .wrap{padding:0 16px}
+  .nav{padding:12px 16px}
+  .nav a.btn{display:none}
+  .gallery{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .gallery img{transition:none}
+}
+.nav-r{display:flex;gap:10px;align-items:center}
+.nav select{background:#120d09cc;color:var(--paper);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font:14px var(--sans)}
+[dir=rtl] .list li{padding:12px 30px 12px 0}
+[dir=rtl] .list li::before{left:auto;right:0}
+</style>
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="fr" href="fr.html">
+<link rel="alternate" hreflang="de" href="de.html">
+<link rel="alternate" hreflang="es" href="es.html">
+<link rel="alternate" hreflang="it" href="it.html">
+<link rel="alternate" hreflang="pt" href="pt.html">
+<link rel="alternate" hreflang="nl" href="nl.html">
+<link rel="alternate" hreflang="pl" href="pl.html">
+<link rel="alternate" hreflang="cs" href="cs.html">
+<link rel="alternate" hreflang="sk" href="sk.html">
+<link rel="alternate" hreflang="sl" href="sl.html">
+<link rel="alternate" hreflang="hr" href="hr.html">
+<link rel="alternate" hreflang="hu" href="hu.html">
+<link rel="alternate" hreflang="ro" href="ro.html">
+<link rel="alternate" hreflang="bg" href="bg.html">
+<link rel="alternate" hreflang="el" href="el.html">
+<link rel="alternate" hreflang="ru" href="ru.html">
+<link rel="alternate" hreflang="uk" href="uk.html">
+<link rel="alternate" hreflang="lt" href="lt.html">
+<link rel="alternate" hreflang="lv" href="lv.html">
+<link rel="alternate" hreflang="et" href="et.html">
+<link rel="alternate" hreflang="fi" href="fi.html">
+<link rel="alternate" hreflang="sv" href="sv.html">
+<link rel="alternate" hreflang="da" href="da.html">
+<link rel="alternate" hreflang="tr" href="tr.html">
+<link rel="alternate" hreflang="ar" href="ar.html">
+<link rel="alternate" hreflang="hi" href="hi.html">
+<link rel="alternate" hreflang="id" href="id.html">
+<link rel="alternate" hreflang="vi" href="vi.html">
+<link rel="alternate" hreflang="ja" href="ja.html">
+<link rel="alternate" hreflang="ko" href="ko.html">
+<link rel="alternate" hreflang="zh-Hans" href="zh-Hans.html">
+<link rel="alternate" hreflang="zh-Hant" href="zh-Hant.html">
+</head>
+<body>
+
+<nav class="nav">
+  <b>Chess Automata</b>
+  <div class="nav-r">
+    <select aria-label="Idioma" onchange="location.href=this.value"><option value="index.html" lang="en">English</option><option value="fr.html" lang="fr">Français</option><option value="de.html" lang="de">Deutsch</option><option value="es.html" lang="es">Español</option><option value="it.html" lang="it">Italiano</option><option value="pt.html" selected lang="pt">Português</option><option value="nl.html" lang="nl">Nederlands</option><option value="pl.html" lang="pl">Polski</option><option value="cs.html" lang="cs">Čeština</option><option value="sk.html" lang="sk">Slovenčina</option><option value="sl.html" lang="sl">Slovenščina</option><option value="hr.html" lang="hr">Hrvatski</option><option value="hu.html" lang="hu">Magyar</option><option value="ro.html" lang="ro">Română</option><option value="bg.html" lang="bg">Български</option><option value="el.html" lang="el">Ελληνικά</option><option value="ru.html" lang="ru">Русский</option><option value="uk.html" lang="uk">Українська</option><option value="lt.html" lang="lt">Lietuvių</option><option value="lv.html" lang="lv">Latviešu</option><option value="et.html" lang="et">Eesti</option><option value="fi.html" lang="fi">Suomi</option><option value="sv.html" lang="sv">Svenska</option><option value="da.html" lang="da">Dansk</option><option value="tr.html" lang="tr">Türkçe</option><option value="ar.html" lang="ar">العربية</option><option value="hi.html" lang="hi">हिन्दी</option><option value="id.html" lang="id">Bahasa Indonesia</option><option value="vi.html" lang="vi">Tiếng Việt</option><option value="ja.html" lang="ja">日本語</option><option value="ko.html" lang="ko">한국어</option><option value="zh-Hans.html" lang="zh-Hans">简体中文</option><option value="zh-Hant.html" lang="zh-Hant">繁體中文</option></select>
+    <a class="btn btn-gold" href="STEAM_URL">Lista de desejos no Steam</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <video autoplay muted loop playsinline poster="img/poster.webp" aria-hidden="true">
+    <source src="video/eveil.mp4" type="video/mp4">
+  </video>
+  <div class="wrap">
+    <div class="eyebrow">Jogo de xadrez em 3D</div>
+    <h1>Chess Automata</h1>
+    <p class="lede">Uma mesa, um candeeiro, um relógio. À tua frente, um autómato que te aperta a mão, pensa, hesita, aponta os lances… e joga a sério.</p>
+    <div class="cta">
+      <a class="btn btn-gold" href="STEAM_URL">Adicionar à minha lista de desejos</a>
+      <a class="btn btn-ghost" href="#trailer">▶ Ver o trailer</a>
+    </div>
+    <div class="platforms">Windows · Linux · Steam Deck · PCVR · Android — dezembro de 2026 / janeiro de 2027</div>
+  </div>
+</header>
+
+<section id="alive">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">Alguém do outro lado do tabuleiro</div>
+      <h2>Não é um ecrã. É um adversário.</h2>
+      <p class="lede">Num site de xadrez, o adversário é um nome de utilizador. Aqui, ele está sentado à tua mesa.</p>
+      <ul class="list">
+        <li>Recebe-te com um <b>aperto de mão</b>, estende o braço para as peças, coloca-as e <b>carrega no relógio</b>.</li>
+        <li>Ele <b>olha para ti</b>, pensa e, por vezes, faz um gesto mais rígido ou hesita: é uma máquina, e sente-se.</li>
+        <li>Ele <b>aponta cada lance</b> na sua folha de partida, com a caneta na mão.</li>
+        <li>Cada um tem um nome, uma história e um temperamento: Sir Sprocket, Madame Mola-Real, Capitão Nemo, Pawsy o gato, Becquerel o robô nuclear…</li>
+      </ul>
+    </div>
+    <div class="shot"><img src="img/a2_eveil.webp" alt="Um autómato de madeira e latão acorda à frente do jogador, à luz de um candeeiro." loading="lazy"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split rev">
+    <div>
+      <div class="eyebrow">E se clicares nele…</div>
+      <h2>132 pequenas reações para descobrir.</h2>
+      <p>O panda tira um bambu da cabeça. O gorila a vapor assobia quando a partida te corre mal. O lobo das neves treme até lhe nascerem dois pingentes de gelo do nariz. Os pombos pousam no imperador de bronze.</p>
+      <p class="muted">Durante a partida, portam-se bem. Entre lances, guardam algumas surpresas.</p>
+    </div>
+    <div class="shot">
+      <video autoplay muted loop playsinline poster="img/j_panda_automaton.webp" aria-label="O panda autómato faz sair um bambu telescópico da cabeça.">
+        <source src="video/gag.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section id="serious">
+  <div class="wrap split">
+    <div class="shot"><img src="img/analyse.webp" alt="Análise de uma partida na cabana do Alasca, com a lista de lances e a precisão de cada lado." loading="lazy"></div>
+    <div>
+      <div class="eyebrow">Sério quando é preciso</div>
+      <h2>O encanto de um brinquedo. O rigor de um clube.</h2>
+      <p class="lede">Debaixo do latão e das engrenagens, é uma verdadeira partida de xadrez.</p>
+      <ul class="list">
+        <li><b>Regras conformes à FIDE</b>: roque, captura en passant, promoção, pat, posições mortas, repetições, regras dos 50 e 75 lances, queda da bandeira.</li>
+        <li><b>9 níveis</b>, do principiante ao Stockfish a plena potência, ou uma configuração à medida.</li>
+        <li><b>Relógio de xadrez a sério</b>: de 1 a 30 minutos, com ou sem incremento. Regra «peça tocada, peça jogada» opcional.</li>
+        <li><b>Análise</b> das tuas partidas e importação <b>PGN</b>: momentos-chave, erros, melhores lances.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split rev">
+    <div>
+      <div class="eyebrow">Aprender sem aborrecimento</div>
+      <h2>Um treinador que mostra, fala e explica.</h2>
+      <p>Aponta para as casas e comenta a partida em voz alta. A voz corre <b>na tua máquina, sem ligação</b>, e a pronúncia é verificada língua a língua.</p>
+      <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+        <div><b>360</b><span>lições: aberturas, armadilhas, tática</span></div>
+        <div><b>842</b><span>puzzles, com as brancas ou as pretas</span></div>
+        <div><b>33</b><span>línguas, texto e voz</span></div>
+      </div>
+    </div>
+    <div class="shot"><img src="img/coach.webp" alt="O treinador explica o movimento de uma peça apontando para as casas do tabuleiro." loading="lazy"></div>
+  </div>
+</section>
+
+<section id="variety">
+  <div class="wrap">
+    <div class="eyebrow">Nunca duas vezes a mesma mesa</div>
+    <h2>Muda de cenário como mudas de abertura.</h2>
+    <p class="lede">Esta noite, uma partida rápida numa carruagem à chuva. Amanhã, uma longa reflexão no salão do Nautilus. Tudo combina: a sala, o adversário, as peças, o tabuleiro, a mesa, o candeeiro, o relógio, a hora e o tempo.</p>
+
+    <div class="stats">
+      <div><b>27</b><span>salas, da cabana do Alasca à cápsula orbital</span></div>
+      <div><b>24</b><span>personagens e 109 variantes</span></div>
+      <div><b>58</b><span>conjuntos de peças · 42 tabuleiros</span></div>
+      <div><b>18</b><span>mesas · 31 candeeiros · 12 relógios</span></div>
+    </div>
+
+    <div class="gallery">
+      <figure class="big"><img src="img/salle-nautilus.webp" alt="Salão do Nautilus" loading="lazy"><figcaption>Salão do Nautilus</figcaption></figure>
+      <figure class="big"><img src="img/salle-wagon.webp" alt="A carruagem" loading="lazy"><figcaption>A carruagem</figcaption></figure>
+      <figure><img src="img/b11_airship.webp" alt="O dirigível" loading="lazy"><figcaption>O dirigível</figcaption></figure>
+      <figure><img src="img/b18_yacht.webp" alt="O iate" loading="lazy"><figcaption>O iate</figcaption></figure>
+      <figure><img src="img/b16_temple.webp" alt="O templo submerso" loading="lazy"><figcaption>O templo submerso</figcaption></figure>
+      <figure><img src="img/salle-orbitale.webp" alt="Cápsula orbital" loading="lazy"><figcaption>Cápsula orbital</figcaption></figure>
+      <figure><img src="img/d2_pluie.webp" alt="Café parisiense" loading="lazy"><figcaption>Café parisiense</figcaption></figure>
+      <figure><img src="img/salle-abri.webp" alt="Abrigo antinuclear" loading="lazy"><figcaption>Abrigo antinuclear</figcaption></figure>
+      <figure class="big"><img src="img/d4_orage.webp" alt="Hora e meteorologia em direto" loading="lazy"><figcaption>Hora e meteorologia em direto</figcaption></figure>
+      <figure class="big"><img src="img/c12_glow.webp" alt="Peças que brilham no escuro" loading="lazy"><figcaption>Peças que brilham no escuro</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split">
+    <div class="shot"><img src="img/k_pieces.webp" alt="A oficina Por medida: escolha das peças, dos materiais e das cores." loading="lazy"></div>
+    <div>
+      <div class="eyebrow">Por medida</div>
+      <h2>O teu conjunto, os teus materiais, a tua luz.</h2>
+      <p>Joga para desbloquear a oficina: escolhe entre <b>178 materiais</b>, do ouro ao néon, passando pelo jade, pela porcelana e pelo pau-rosa, para as tuas peças, tabuleiro, mesa e relógio. Ajusta o candeeiro: intensidade, cor, direção.</p>
+      <p>Escolhes também <b>a tua própria aparência</b>: as tuas mãos e o teu corpo à mesa mudam com ela.</p>
+      <p class="muted">E se ainda não chega, o jogo está aberto a <b>mods</b>: salas, peças, personagens, candeeiros e relógios em modelos GLB e JSON, sem uma única linha de código.</p>
+    </div>
+  </div>
+</section>
+
+<section id="modes">
+  <div class="wrap">
+    <div class="eyebrow">Seis formas de jogar</div>
+    <h2>Uma mesa para cada disposição.</h2>
+    <div class="modes">
+      <div class="mode"><h3>Partida</h3><p>O teu adversário, o teu nível, a tua cadência. Depois, só ficas tu e o tabuleiro.</p></div>
+      <div class="mode"><h3>Partida com treinador</h3><p>O treinador comenta os momentos importantes, sem jogar por ti.</p></div>
+      <div class="mode"><h3>Lições</h3><p>As regras desde o início, depois aberturas, armadilhas e temas táticos, demonstrados no tabuleiro.</p></div>
+      <div class="mode"><h3>Puzzles</h3><p>Filtra por tema, por lado ou pelos teus pontos fracos. O teu progresso fica guardado.</p></div>
+      <div class="mode"><h3>Dois jogadores</h3><p>No mesmo ecrã, trocando de lugar, ou em rede local por endereço IP.</p></div>
+      <div class="mode"><h3>Análise</h3><p>Volta a ver uma partida guardada ou importada em PGN e vê o que podia ter sido jogado.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tech">
+  <div class="wrap">
+    <div class="eyebrow">Sob o capot</div>
+    <h2>Para quem quer saber.</h2>
+    <div class="tech">
+      <div class="mode"><h3>Um motor de regras escrito para o jogo</h3><p>Uma biblioteca C++17 escrita de raiz gera os lances legais e arbitra a partida. É validada pelos testes <i>perft</i> de referência: <b>4 865 609 posições à profundidade 5 em menos de um segundo</b>, sem uma única divergência.</p></div>
+      <div class="mode"><h3>As Leis do Xadrez da FIDE</h3><p>Roque proibido em xeque ou através de uma casa atacada, captura en passant (mesmo com a peça pregada), subpromoção, pat, mate, posições mortas (material insuficiente, bispos de cor igual, muralhas de peões bloqueadas), repetição tripla e quíntupla, regras dos 50 e 75 lances. Na queda da bandeira, a partida é declarada empate se o adversário não puder dar mate (art. 6.9). A repetição tripla e a regra dos 50 lances são aplicadas automaticamente: não é preciso reclamá-las.</p></div>
+      <div class="mode"><h3>O Stockfish trata de pensar</h3><p>As decisões do autómato e a análise vêm do Stockfish, travado nos níveis fáceis e solto no último. Um verdadeiro desafio para todos, do principiante ao jogador de clube.</p></div>
+      <div class="mode"><h3>Um mundo construído por scripts</h3><p>Salas, autómatos, mobiliário e peças são gerados por código, tal como os seus gestos. Renderizado com Godot, até 144 imagens por segundo em telemóveis, voz sintetizada localmente, sem conta nem ligação.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="trailer">
+  <div class="wrap" style="text-align:center">
+    <div class="eyebrow">Trailer</div>
+    <h2>Dois minutos, vinte salas, uma partida imortal.</h2>
+    <p class="lede" style="margin:0 auto">A Partida da Ópera de Morphy (Paris, 1858), jogada lance a lance ao longo do jogo.</p>
+    <div class="trailer">
+      <video controls preload="none" poster="img/f3_mat.webp">
+        <source src="video/trailer_en.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section class="band final">
+  <div class="wrap">
+    <h2>O teu lugar é à mesa.</h2>
+    <p class="lede">Chess Automata chega entre dezembro de 2026 e janeiro de 2027 para Windows, Linux, Steam Deck e realidade virtual no PC, bem como para Android.</p>
+    <div class="cta">
+      <a class="btn btn-gold" href="STEAM_URL">Adicionar à minha lista de desejos Steam</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Chess Automata</span>
+    <span>Feito com Godot · Análise por Stockfish (GPL)</span>
+  </div>
+</footer>
+<script>document.querySelector('.nav select').addEventListener('change',function(e){try{localStorage.setItem('lang',e.target.selectedOptions[0].lang)}catch(x){}});</script>
+</body>
+</html>

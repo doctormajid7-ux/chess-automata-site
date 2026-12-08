@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="sv" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Automata</title>
+<meta name="description" content="Ett 3D-schackspel mot automater med riktig karaktär. 27 rum, 24 karaktärer, 360 lektioner, 842 pussel och en regelmotor som följer FIDEs schackregler. PC, Steam Deck, PCVR och Android.">
+<meta property="og:title" content="Chess Automata">
+<meta property="og:description" content="Ett bord. En automat. Ett riktigt schackparti.">
+<meta property="og:image" content="img/poster.webp">
+<link rel="icon" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#120d09; --bg2:#1b140e; --paper:#efe4cf; --ink:#e9dcc4; --muted:#b5a48a;
+  --gold:#d6a85a; --gold2:#f0cf8e; --line:rgba(214,168,90,.22);
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:"Source Sans 3",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 var(--sans);overflow-x:hidden}
+img,video{display:block;max-width:100%}
+a{color:var(--gold2)}
+h1,h2,h3{font-variant-numeric:lining-nums;font-family:var(--serif);font-weight:600;line-height:1.1;margin:0 0 .5em;color:var(--paper)}
+h2{font-size:clamp(34px,5vw,56px)}
+h3{font-size:26px}
+p{margin:0 0 1em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.eyebrow{font:600 13px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.lede{font-size:21px;color:var(--ink);max-width:640px}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;font:600 16px/1 var(--sans);text-decoration:none;transition:transform .15s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn-gold{background:var(--gold);color:#1a120a}
+.btn-gold:hover{background:var(--gold2)}
+.btn-ghost{border:1px solid var(--line);color:var(--paper)}
+.btn-ghost:hover{background:rgba(214,168,90,.1)}
+
+/* Haut de page */
+.nav{position:fixed;inset:0 0 auto;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 24px;background:linear-gradient(#120d09cc,#120d0900)}
+.nav b{font:600 22px var(--serif);color:var(--paper);letter-spacing:.04em}
+.nav a.btn{padding:10px 18px;font-size:14px}
+.hero{position:relative;min-height:min(100svh,1000px);display:flex;align-items:flex-end;overflow:hidden}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#120d0933 0%,#120d0900 40%,#120d09ee 88%,var(--bg) 100%)}
+.hero .wrap{position:relative;z-index:1;padding-bottom:9vh;width:100%}
+.hero h1{font-size:clamp(56px,10vw,128px);letter-spacing:.02em;margin-bottom:.15em;color:var(--gold2);text-shadow:0 2px 30px #000}
+.hero .lede{font-size:clamp(20px,2.4vw,26px);text-shadow:0 1px 12px #000}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin:28px 0 22px}
+.platforms{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* Sections */
+section{padding:clamp(80px,12vw,140px) 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,80px);align-items:center}
+.split.rev>:first-child{order:2}
+.shot{border-radius:10px;overflow:hidden;box-shadow:0 30px 80px -20px #000;border:1px solid var(--line)}
+.shot video,.shot img{width:100%}
+.list{list-style:none;padding:0;margin:24px 0 0}
+.list li{padding:12px 0 12px 30px;border-top:1px solid var(--line);position:relative}
+.list li::before{content:"♞";position:absolute;left:0;color:var(--gold)}
+.band{background:var(--bg2);border-block:1px solid var(--line)}
+
+/* Chiffres */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:48px}
+.stats div{background:var(--bg);padding:26px 20px}
+.stats b{font-variant-numeric:lining-nums;display:block;font:600 44px/1 var(--serif);color:var(--gold2)}
+.stats span{font-size:15px;color:var(--muted)}
+
+/* Galerie */
+.gallery{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:48px}
+.gallery figure{margin:0;position:relative;border-radius:8px;overflow:hidden;grid-column:span 2}
+.gallery figure.big{grid-column:span 3}
+.gallery img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .5s}
+.gallery figure:hover img{transform:scale(1.04)}
+.gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 8px;font-size:14px;background:linear-gradient(#0000,#000c)}
+
+/* Modes */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+.mode{border:1px solid var(--line);border-radius:10px;padding:24px;background:#ffffff05}
+.mode h3{font-size:24px;color:var(--gold2)}
+.mode p{margin:0;color:var(--muted);font-size:16px}
+
+/* Technique */
+.tech{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:40px}
+.tech .mode p{color:var(--ink)}
+code{font-size:.9em;color:var(--gold2)}
+
+/* Bande-annonce */
+.trailer{max-width:1000px;margin:40px auto 0}
+.trailer video{width:100%;border-radius:10px;border:1px solid var(--line)}
+
+/* Fin */
+.final{text-align:center}
+.final .lede{margin:0 auto}
+.final .cta{justify-content:center}
+footer{padding:40px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+
+@media (max-width:860px){
+  .split{grid-template-columns:1fr}
+  .split.rev>:first-child{order:0}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .gallery{grid-template-columns:1fr 1fr}
+  .gallery figure,.gallery figure.big{grid-column:span 1}
+  .modes,.tech{grid-template-columns:1fr}
+}
+@media (max-width:480px){
+  .wrap{padding:0 16px}
+  .nav{padding:12px 16px}
+  .nav a.btn{display:none}
+  .gallery{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .gallery img{transition:none}
+}
+.nav-r{display:flex;gap:10px;align-items:center}
+.nav select{background:#120d09cc;color:var(--paper);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font:14px var(--sans)}
+[dir=rtl] .list li{padding:12px 30px 12px 0}
+[dir=rtl] .list li::before{left:auto;right:0}
+</style>
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="fr" href="fr.html">
+<link rel="alternate" hreflang="de" href="de.html">
+<link rel="alternate" hreflang="es" href="es.html">
+<link rel="alternate" hreflang="it" href="it.html">
+<link rel="alternate" hreflang="pt" href="pt.html">
+<link rel="alternate" hreflang="nl" href="nl.html">
+<link rel="alternate" hreflang="pl" href="pl.html">
+<link rel="alternate" hreflang="cs" href="cs.html">
+<link rel="alternate" hreflang="sk" href="sk.html">
+<link rel="alternate" hreflang="sl" href="sl.html">
+<link rel="alternate" hreflang="hr" href="hr.html">
+<link rel="alternate" hreflang="hu" href="hu.html">
+<link rel="alternate" hreflang="ro" href="ro.html">
+<link rel="alternate" hreflang="bg" href="bg.html">
+<link rel="alternate" hreflang="el" href="el.html">
+<link rel="alternate" hreflang="ru" href="ru.html">
+<link rel="alternate" hreflang="uk" href="uk.html">
+<link rel="alternate" hreflang="lt" href="lt.html">
+<link rel="alternate" hreflang="lv" href="lv.html">
+<link rel="alternate" hreflang="et" href="et.html">
+<link rel="alternate" hreflang="fi" href="fi.html">
+<link rel="alternate" hreflang="sv" href="sv.html">
+<link rel="alternate" hreflang="da" href="da.html">
+<link rel="alternate" hreflang="tr" href="tr.html">
+<link rel="alternate" hreflang="ar" href="ar.html">
+<link rel="alternate" hreflang="hi" href="hi.html">
+<link rel="alternate" hreflang="id" href="id.html">
+<link rel="alternate" hreflang="vi" href="vi.html">
+<link rel="alternate" hreflang="ja" href="ja.html">
+<link rel="alternate" hreflang="ko" href="ko.html">
+<link rel="alternate" hreflang="zh-Hans" href="zh-Hans.html">
+<link rel="alternate" hreflang="zh-Hant" href="zh-Hant.html">
+</head>
+<body>
+
+<nav class="nav">
+  <b>Chess Automata</b>
+  <div class="nav-r">
+    <select aria-label="Språk" onchange="location.href=this.value"><option value="index.html" lang="en">English</option><option value="fr.html" lang="fr">Français</option><option value="de.html" lang="de">Deutsch</option><option value="es.html" lang="es">Español</option><option value="it.html" lang="it">Italiano</option><option value="pt.html" lang="pt">Português</option><option value="nl.html" lang="nl">Nederlands</option><option value="pl.html" lang="pl">Polski</option><option value="cs.html" lang="cs">Čeština</option><option value="sk.html" lang="sk">Slovenčina</option><option value="sl.html" lang="sl">Slovenščina</option><option value="hr.html" lang="hr">Hrvatski</option><option value="hu.html" lang="hu">Magyar</option><option value="ro.html" lang="ro">Română</option><option value="bg.html" lang="bg">Български</option><option value="el.html" lang="el">Ελληνικά</option><option value="ru.html" lang="ru">Русский</option><option value="uk.html" lang="uk">Українська</option><option value="lt.html" lang="lt">Lietuvių</option><option value="lv.html" lang="lv">Latviešu</option><option value="et.html" lang="et">Eesti</option><option value="fi.html" lang="fi">Suomi</option><option value="sv.html" selected lang="sv">Svenska</option><option value="da.html" lang="da">Dansk</option><option value="tr.html" lang="tr">Türkçe</option><option value="ar.html" lang="ar">العربية</option><option value="hi.html" lang="hi">हिन्दी</option><option value="id.html" lang="id">Bahasa Indonesia</option><option value="vi.html" lang="vi">Tiếng Việt</option><option value="ja.html" lang="ja">日本語</option><option value="ko.html" lang="ko">한국어</option><option value="zh-Hans.html" lang="zh-Hans">简体中文</option><option value="zh-Hant.html" lang="zh-Hant">繁體中文</option></select>
+    <a class="btn btn-gold" href="STEAM_URL">Önska på Steam</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <video autoplay muted loop playsinline poster="img/poster.webp" aria-hidden="true">
+    <source src="video/eveil.mp4" type="video/mp4">
+  </video>
+  <div class="wrap">
+    <div class="eyebrow">3D-schackspel</div>
+    <h1>Chess Automata</h1>
+    <p class="lede">Ett bord, en lampa, en schackklocka. Mittemot dig en automat som skakar hand med dig, tänker, tvekar, skriver ner sina drag… och spelar på riktigt.</p>
+    <div class="cta">
+      <a class="btn btn-gold" href="STEAM_URL">Lägg till i min önskelista</a>
+      <a class="btn btn-ghost" href="#trailer">▶ Se trailern</a>
+    </div>
+    <div class="platforms">Windows · Linux · Steam Deck · PCVR · Android — december 2026 / januari 2027</div>
+  </div>
+</header>
+
+<section id="alive">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">Någon mittemot dig</div>
+      <h2>Det är inte en skärm. Det är en motståndare.</h2>
+      <p class="lede">På en schacksajt är motståndaren ett användarnamn. Här sitter den vid ditt bord.</p>
+      <ul class="list">
+        <li>Den hälsar med ett <b>handslag</b>, sträcker sig efter sina pjäser, ställer ner dem och <b>trycker på klockan</b>.</li>
+        <li>Den <b>tittar på dig</b>, tänker och rör sig ibland lite stelt eller tvekar: det är en maskin, och det känns.</li>
+        <li>Den <b>skriver ner varje drag</b> på sitt protokoll, med pennan i hand.</li>
+        <li>Var och en har ett namn, en historia och ett humör: Sir Sprocket, Madame Fjäder, Kapten Nemo, Pawsy katten, Becquerel den kärnkraftsdrivna roboten…</li>
+      </ul>
+    </div>
+    <div class="shot"><img src="img/a2_eveil.webp" alt="En automat av trä och mässing vaknar framför spelaren, i skenet från en lampa." loading="lazy"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split rev">
+    <div>
+      <div class="eyebrow">Och om du klickar på den…</div>
+      <h2>132 små reaktioner att upptäcka.</h2>
+      <p>Pandan trycker ut en bambu ur skallen. Ånggorillan visslar när partiet går emot dig. Snövargen huttrar tills det växer två istappar från nosen. Duvor landar på Bronskejsaren.</p>
+      <p class="muted">Under partiet sköter de sig. Mellan dragen har de några överraskningar i beredskap.</p>
+    </div>
+    <div class="shot">
+      <video autoplay muted loop playsinline poster="img/j_panda_automaton.webp" aria-label="Pandaautomaten trycker ut en teleskopisk bambu ur huvudet.">
+        <source src="video/gag.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section id="serious">
+  <div class="wrap split">
+    <div class="shot"><img src="img/analyse.webp" alt="Genomgång av ett parti i stugan i Alaska, med draglistan och varje sidas precision." loading="lazy"></div>
+    <div>
+      <div class="eyebrow">Seriöst när det gäller</div>
+      <h2>Lekfull som en leksak. Stram som en klubb.</h2>
+      <p class="lede">Under mässingen och kugghjulen är det riktigt schack.</p>
+      <ul class="list">
+        <li><b>Regler enligt FIDE</b>: rockad, en passant, befordran, patt, döda ställningar, upprepningar, 50- och 75-dragsreglerna, tidsöverskridande.</li>
+        <li><b>9 nivåer</b>, från nybörjare till Stockfish på full styrka, eller egna inställningar.</li>
+        <li><b>En riktig schackklocka</b>: 1 till 30 minuter, med eller utan tillägg. Valfri regel om ”vidrörd pjäs, flyttad pjäs”.</li>
+        <li><b>Analys</b> av dina partier och <b>PGN</b>-import: avgörande ögonblick, misstag, bästa drag.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split rev">
+    <div>
+      <div class="eyebrow">Lära utan att tröttna</div>
+      <h2>En coach som visar, pratar och förklarar.</h2>
+      <p>Han pekar på rutorna och kommenterar partiet högt. Rösten körs <b>på din dator, offline</b>, och uttalet är kontrollerat språk för språk.</p>
+      <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+        <div><b>360</b><span>lektioner: öppningar, fällor, taktik</span></div>
+        <div><b>842</b><span>pussel, med vit eller svart</span></div>
+        <div><b>33</b><span>språk, text och röst</span></div>
+      </div>
+    </div>
+    <div class="shot"><img src="img/coach.webp" alt="Coachen förklarar hur en pjäs rör sig genom att peka på rutorna på brädet." loading="lazy"></div>
+  </div>
+</section>
+
+<section id="variety">
+  <div class="wrap">
+    <div class="eyebrow">Aldrig samma bord två gånger</div>
+    <h2>Byt miljö som du byter öppning.</h2>
+    <p class="lede">I kväll ett snabbt parti i en tågvagn i regnet. I morgon en lång betänketid i Nautilus salong. Allt blandas: rummet, motståndaren, pjäserna, brädet, bordet, lampan, klockan, tiden på dygnet och vädret.</p>
+
+    <div class="stats">
+      <div><b>27</b><span>rum, från en stuga i Alaska till en omloppskapsel</span></div>
+      <div><b>24</b><span>karaktärer och 109 varianter</span></div>
+      <div><b>58</b><span>schackspel · 42 bräden</span></div>
+      <div><b>18</b><span>bord · 31 lampor · 12 klockor</span></div>
+    </div>
+
+    <div class="gallery">
+      <figure class="big"><img src="img/salle-nautilus.webp" alt="Nautilus salong" loading="lazy"><figcaption>Nautilus salong</figcaption></figure>
+      <figure class="big"><img src="img/salle-wagon.webp" alt="Tågvagnen" loading="lazy"><figcaption>Tågvagnen</figcaption></figure>
+      <figure><img src="img/b11_airship.webp" alt="Luftskeppet" loading="lazy"><figcaption>Luftskeppet</figcaption></figure>
+      <figure><img src="img/b18_yacht.webp" alt="Yachten" loading="lazy"><figcaption>Yachten</figcaption></figure>
+      <figure><img src="img/b16_temple.webp" alt="Det sjunkna templet" loading="lazy"><figcaption>Det sjunkna templet</figcaption></figure>
+      <figure><img src="img/salle-orbitale.webp" alt="Omloppskapsel" loading="lazy"><figcaption>Omloppskapsel</figcaption></figure>
+      <figure><img src="img/d2_pluie.webp" alt="Parisiskt kafé" loading="lazy"><figcaption>Parisiskt kafé</figcaption></figure>
+      <figure><img src="img/salle-abri.webp" alt="Atomskyddsrum" loading="lazy"><figcaption>Atomskyddsrum</figcaption></figure>
+      <figure class="big"><img src="img/d4_orage.webp" alt="Tid på dygnet och väder i realtid" loading="lazy"><figcaption>Tid på dygnet och väder i realtid</figcaption></figure>
+      <figure class="big"><img src="img/c12_glow.webp" alt="Pjäser som lyser i mörkret" loading="lazy"><figcaption>Pjäser som lyser i mörkret</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split">
+    <div class="shot"><img src="img/k_pieces.webp" alt="Den skräddarsydda verkstaden: välj pjäser, material och färger." loading="lazy"></div>
+    <div>
+      <div class="eyebrow">Skräddarsytt</div>
+      <h2>Ditt spel, dina material, ditt ljus.</h2>
+      <p>Spela för att låsa upp verkstaden: välj bland <b>178 material</b>, från guld till neon via jade, porslin och rosenträ, till dina pjäser, ditt bräde, ditt bord och din klocka. Justera lampan: ljusstyrka, färg, riktning.</p>
+      <p>Du väljer också <b>ditt eget utseende</b>: dina händer och din kropp vid bordet ändras med det.</p>
+      <p class="muted">Och om det inte räcker är spelet öppet för <b>moddar</b>: rum, pjäser, karaktärer, lampor och klockor som GLB-modeller och JSON, utan en enda rad kod.</p>
+    </div>
+  </div>
+</section>
+
+<section id="modes">
+  <div class="wrap">
+    <div class="eyebrow">Sex sätt att spela</div>
+    <h2>Ett bord för varje humör.</h2>
+    <div class="modes">
+      <div class="mode"><h3>Parti</h3><p>Din motståndare, din nivå, din betänketid. Sedan är det bara du och brädet.</p></div>
+      <div class="mode"><h3>Coachat parti</h3><p>Coachen kommenterar de avgörande ögonblicken, utan att spela åt dig.</p></div>
+      <div class="mode"><h3>Lektioner</h3><p>Reglerna från början, sedan öppningar, fällor och taktiska teman, visade på brädet.</p></div>
+      <div class="mode"><h3>Pussel</h3><p>Filtrera efter tema, sida eller dina svaga punkter. Din framgång sparas.</p></div>
+      <div class="mode"><h3>Två spelare</h3><p>På samma skärm genom att byta plats, eller över lokalt nätverk via IP-adress.</p></div>
+      <div class="mode"><h3>Analys</h3><p>Spela upp ett sparat parti eller en PGN-import och se vad som hade kunnat spelas.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tech">
+  <div class="wrap">
+    <div class="eyebrow">Under huven</div>
+    <h2>För den som vill veta.</h2>
+    <div class="tech">
+      <div class="mode"><h3>En regelmotor skriven för spelet</h3><p>Ett C++17-bibliotek skrivet från grunden genererar de lagliga dragen och dömer partiet. Det är validerat mot referens-<i>perft</i>-testerna: <b>4 865 609 ställningar på djup 5 på under en sekund</b>, utan en enda avvikelse.</p></div>
+      <div class="mode"><h3>FIDEs schackregler</h3><p>Ingen rockad ur schack eller genom en angripen ruta, en passant (även med bunden bonde), underbefordran, patt, matt, döda ställningar (otillräckligt material, löpare i samma färg, låsta bondemurar), tre- och femfaldig upprepning, 50- och 75-dragsreglerna. Vid tidsöverskridande blir det remi om motståndaren inte kan sätta matt (art. 6.9). Trefaldig upprepning och 50-dragsregeln tillämpas automatiskt: du behöver inte göra anspråk på dem.</p></div>
+      <div class="mode"><h3>Stockfish sköter tänkandet</h3><p>Automatens beslut och analysen kommer från Stockfish, hållen tillbaka på de lätta nivåerna och släppt lös på den sista. En riktig utmaning för alla, från nybörjare till klubbspelare.</p></div>
+      <div class="mode"><h3>En värld byggd av skript</h3><p>Rum, automater, möbler och pjäser genereras av kod, och detsamma gäller deras gester. Renderat med Godot, upp till 144 bilder i sekunden på telefoner, tal syntetiseras lokalt, inget konto eller nätverk behövs.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="trailer">
+  <div class="wrap" style="text-align:center">
+    <div class="eyebrow">Trailer</div>
+    <h2>Två minuter, tjugo rum, ett odödligt parti.</h2>
+    <p class="lede" style="margin:0 auto">Morphys Opera-parti (Paris, 1858), spelat drag för drag genom spelet.</p>
+    <div class="trailer">
+      <video controls preload="none" poster="img/f3_mat.webp">
+        <source src="video/trailer_en.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section class="band final">
+  <div class="wrap">
+    <h2>Din plats är vid bordet.</h2>
+    <p class="lede">Chess Automata släpps mellan december 2026 och januari 2027 på Windows, Linux, Steam Deck och PCVR, samt på Android.</p>
+    <div class="cta">
+      <a class="btn btn-gold" href="STEAM_URL">Lägg till i min Steam-önskelista</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Chess Automata</span>
+    <span>Gjord med Godot · Analys av Stockfish (GPL)</span>
+  </div>
+</footer>
+<script>document.querySelector('.nav select').addEventListener('change',function(e){try{localStorage.setItem('lang',e.target.selectedOptions[0].lang)}catch(x){}});</script>
+</body>
+</html>

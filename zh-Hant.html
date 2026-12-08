@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="zh-Hant" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Automata</title>
+<meta name="description" content="與個性十足的發條棋手對弈的 3D 西洋棋。27 個房間、24 個角色、360 節課、842 道謎題，還有一個嚴格遵循 FIDE 西洋棋規則的規則引擎。PC、Steam Deck、PCVR 和 Android。">
+<meta property="og:title" content="Chess Automata">
+<meta property="og:description" content="一張棋桌。一個發條棋手。一場真正的西洋棋。">
+<meta property="og:image" content="img/poster.webp">
+<link rel="icon" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#120d09; --bg2:#1b140e; --paper:#efe4cf; --ink:#e9dcc4; --muted:#b5a48a;
+  --gold:#d6a85a; --gold2:#f0cf8e; --line:rgba(214,168,90,.22);
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:"Source Sans 3",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 var(--sans);overflow-x:hidden}
+img,video{display:block;max-width:100%}
+a{color:var(--gold2)}
+h1,h2,h3{font-variant-numeric:lining-nums;font-family:var(--serif);font-weight:600;line-height:1.1;margin:0 0 .5em;color:var(--paper)}
+h2{font-size:clamp(34px,5vw,56px)}
+h3{font-size:26px}
+p{margin:0 0 1em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.eyebrow{font:600 13px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.lede{font-size:21px;color:var(--ink);max-width:640px}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;font:600 16px/1 var(--sans);text-decoration:none;transition:transform .15s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn-gold{background:var(--gold);color:#1a120a}
+.btn-gold:hover{background:var(--gold2)}
+.btn-ghost{border:1px solid var(--line);color:var(--paper)}
+.btn-ghost:hover{background:rgba(214,168,90,.1)}
+
+/* Haut de page */
+.nav{position:fixed;inset:0 0 auto;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 24px;background:linear-gradient(#120d09cc,#120d0900)}
+.nav b{font:600 22px var(--serif);color:var(--paper);letter-spacing:.04em}
+.nav a.btn{padding:10px 18px;font-size:14px}
+.hero{position:relative;min-height:min(100svh,1000px);display:flex;align-items:flex-end;overflow:hidden}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#120d0933 0%,#120d0900 40%,#120d09ee 88%,var(--bg) 100%)}
+.hero .wrap{position:relative;z-index:1;padding-bottom:9vh;width:100%}
+.hero h1{font-size:clamp(56px,10vw,128px);letter-spacing:.02em;margin-bottom:.15em;color:var(--gold2);text-shadow:0 2px 30px #000}
+.hero .lede{font-size:clamp(20px,2.4vw,26px);text-shadow:0 1px 12px #000}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin:28px 0 22px}
+.platforms{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* Sections */
+section{padding:clamp(80px,12vw,140px) 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,80px);align-items:center}
+.split.rev>:first-child{order:2}
+.shot{border-radius:10px;overflow:hidden;box-shadow:0 30px 80px -20px #000;border:1px solid var(--line)}
+.shot video,.shot img{width:100%}
+.list{list-style:none;padding:0;margin:24px 0 0}
+.list li{padding:12px 0 12px 30px;border-top:1px solid var(--line);position:relative}
+.list li::before{content:"♞";position:absolute;left:0;color:var(--gold)}
+.band{background:var(--bg2);border-block:1px solid var(--line)}
+
+/* Chiffres */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:48px}
+.stats div{background:var(--bg);padding:26px 20px}
+.stats b{font-variant-numeric:lining-nums;display:block;font:600 44px/1 var(--serif);color:var(--gold2)}
+.stats span{font-size:15px;color:var(--muted)}
+
+/* Galerie */
+.gallery{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:48px}
+.gallery figure{margin:0;position:relative;border-radius:8px;overflow:hidden;grid-column:span 2}
+.gallery figure.big{grid-column:span 3}
+.gallery img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .5s}
+.gallery figure:hover img{transform:scale(1.04)}
+.gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 8px;font-size:14px;background:linear-gradient(#0000,#000c)}
+
+/* Modes */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+.mode{border:1px solid var(--line);border-radius:10px;padding:24px;background:#ffffff05}
+.mode h3{font-size:24px;color:var(--gold2)}
+.mode p{margin:0;color:var(--muted);font-size:16px}
+
+/* Technique */
+.tech{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:40px}
+.tech .mode p{color:var(--ink)}
+code{font-size:.9em;color:var(--gold2)}
+
+/* Bande-annonce */
+.trailer{max-width:1000px;margin:40px auto 0}
+.trailer video{width:100%;border-radius:10px;border:1px solid var(--line)}
+
+/* Fin */
+.final{text-align:center}
+.final .lede{margin:0 auto}
+.final .cta{justify-content:center}
+footer{padding:40px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+
+@media (max-width:860px){
+  .split{grid-template-columns:1fr}
+  .split.rev>:first-child{order:0}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .gallery{grid-template-columns:1fr 1fr}
+  .gallery figure,.gallery figure.big{grid-column:span 1}
+  .modes,.tech{grid-template-columns:1fr}
+}
+@media (max-width:480px){
+  .wrap{padding:0 16px}
+  .nav{padding:12px 16px}
+  .nav a.btn{display:none}
+  .gallery{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .gallery img{transition:none}
+}
+.nav-r{display:flex;gap:10px;align-items:center}
+.nav select{background:#120d09cc;color:var(--paper);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font:14px var(--sans)}
+[dir=rtl] .list li{padding:12px 30px 12px 0}
+[dir=rtl] .list li::before{left:auto;right:0}
+</style>
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="fr" href="fr.html">
+<link rel="alternate" hreflang="de" href="de.html">
+<link rel="alternate" hreflang="es" href="es.html">
+<link rel="alternate" hreflang="it" href="it.html">
+<link rel="alternate" hreflang="pt" href="pt.html">
+<link rel="alternate" hreflang="nl" href="nl.html">
+<link rel="alternate" hreflang="pl" href="pl.html">
+<link rel="alternate" hreflang="cs" href="cs.html">
+<link rel="alternate" hreflang="sk" href="sk.html">
+<link rel="alternate" hreflang="sl" href="sl.html">
+<link rel="alternate" hreflang="hr" href="hr.html">
+<link rel="alternate" hreflang="hu" href="hu.html">
+<link rel="alternate" hreflang="ro" href="ro.html">
+<link rel="alternate" hreflang="bg" href="bg.html">
+<link rel="alternate" hreflang="el" href="el.html">
+<link rel="alternate" hreflang="ru" href="ru.html">
+<link rel="alternate" hreflang="uk" href="uk.html">
+<link rel="alternate" hreflang="lt" href="lt.html">
+<link rel="alternate" hreflang="lv" href="lv.html">
+<link rel="alternate" hreflang="et" href="et.html">
+<link rel="alternate" hreflang="fi" href="fi.html">
+<link rel="alternate" hreflang="sv" href="sv.html">
+<link rel="alternate" hreflang="da" href="da.html">
+<link rel="alternate" hreflang="tr" href="tr.html">
+<link rel="alternate" hreflang="ar" href="ar.html">
+<link rel="alternate" hreflang="hi" href="hi.html">
+<link rel="alternate" hreflang="id" href="id.html">
+<link rel="alternate" hreflang="vi" href="vi.html">
+<link rel="alternate" hreflang="ja" href="ja.html">
+<link rel="alternate" hreflang="ko" href="ko.html">
+<link rel="alternate" hreflang="zh-Hans" href="zh-Hans.html">
+<link rel="alternate" hreflang="zh-Hant" href="zh-Hant.html">
+</head>
+<body>
+
+<nav class="nav">
+  <b>Chess Automata</b>
+  <div class="nav-r">
+    <select aria-label="語言" onchange="location.href=this.value"><option value="index.html" lang="en">English</option><option value="fr.html" lang="fr">Français</option><option value="de.html" lang="de">Deutsch</option><option value="es.html" lang="es">Español</option><option value="it.html" lang="it">Italiano</option><option value="pt.html" lang="pt">Português</option><option value="nl.html" lang="nl">Nederlands</option><option value="pl.html" lang="pl">Polski</option><option value="cs.html" lang="cs">Čeština</option><option value="sk.html" lang="sk">Slovenčina</option><option value="sl.html" lang="sl">Slovenščina</option><option value="hr.html" lang="hr">Hrvatski</option><option value="hu.html" lang="hu">Magyar</option><option value="ro.html" lang="ro">Română</option><option value="bg.html" lang="bg">Български</option><option value="el.html" lang="el">Ελληνικά</option><option value="ru.html" lang="ru">Русский</option><option value="uk.html" lang="uk">Українська</option><option value="lt.html" lang="lt">Lietuvių</option><option value="lv.html" lang="lv">Latviešu</option><option value="et.html" lang="et">Eesti</option><option value="fi.html" lang="fi">Suomi</option><option value="sv.html" lang="sv">Svenska</option><option value="da.html" lang="da">Dansk</option><option value="tr.html" lang="tr">Türkçe</option><option value="ar.html" lang="ar">العربية</option><option value="hi.html" lang="hi">हिन्दी</option><option value="id.html" lang="id">Bahasa Indonesia</option><option value="vi.html" lang="vi">Tiếng Việt</option><option value="ja.html" lang="ja">日本語</option><option value="ko.html" lang="ko">한국어</option><option value="zh-Hans.html" lang="zh-Hans">简体中文</option><option value="zh-Hant.html" selected lang="zh-Hant">繁體中文</option></select>
+    <a class="btn btn-gold" href="STEAM_URL">在 Steam 上加入願望清單</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <video autoplay muted loop playsinline poster="img/poster.webp" aria-hidden="true">
+    <source src="video/eveil.mp4" type="video/mp4">
+  </video>
+  <div class="wrap">
+    <div class="eyebrow">3D 西洋棋遊戲</div>
+    <h1>Chess Automata</h1>
+    <p class="lede">一張桌子、一盞燈、一台棋鐘。坐在你對面的，是一個會和你握手、會思考、會猶豫，還把每一步都記下來的發條棋手……而且它是真的在下棋。</p>
+    <div class="cta">
+      <a class="btn btn-gold" href="STEAM_URL">加入我的願望清單</a>
+      <a class="btn btn-ghost" href="#trailer">▶ 觀看預告片</a>
+    </div>
+    <div class="platforms">Windows · Linux · Steam Deck · PCVR · Android — 2026 年 12 月 / 2027 年 1 月</div>
+  </div>
+</header>
+
+<section id="alive">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">棋盤對面，坐著一個人</div>
+      <h2>這不是一塊螢幕。這是一位對手。</h2>
+      <p class="lede">在西洋棋網站上，你的對手只是一個使用者名稱。而在這裡，它就坐在你的桌邊。</p>
+      <ul class="list">
+        <li>它會用一次<b>握手</b>向你問好，伸手去拿自己的棋子，把棋子放好，再<b>按下棋鐘</b>。</li>
+        <li>它會<b>看著你</b>，思考，偶爾動作有點僵硬，或者猶豫一下：它是一台機器，你能感覺得到。</li>
+        <li>它手裡拿著筆，把<b>每一步都記下來</b>，寫在自己的對局記錄紙上。</li>
+        <li>每個都有自己的名字、故事和脾氣：齒輪爵士、發條夫人、尼摩船長、貓兒肉墊、核能機器人貝克勒爾……</li>
+      </ul>
+    </div>
+    <div class="shot"><img src="img/a2_eveil.webp" alt="一個木頭和黃銅做的發條棋手在燈光下，在玩家面前甦醒過來。" loading="lazy"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split rev">
+    <div>
+      <div class="eyebrow">如果你點它一下……</div>
+      <h2>132 個小反應，等著你去發現。</h2>
+      <p>熊貓會從腦袋裡彈出一根竹子。蒸汽大猩猩在你落入下風時會吹口哨。雪原之狼會一直發抖，直到鼻子上長出兩根冰柱。鴿子會落在青銅皇帝身上。</p>
+      <p class="muted">對局中，它們都很守規矩。而在兩步之間，它們還藏了些小驚喜。</p>
+    </div>
+    <div class="shot">
+      <video autoplay muted loop playsinline poster="img/j_panda_automaton.webp" aria-label="熊貓發條棋手從腦袋裡伸出一根可伸縮的竹子。">
+        <source src="video/gag.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section id="serious">
+  <div class="wrap split">
+    <div class="shot"><img src="img/analyse.webp" alt="在阿拉斯加木屋裡覆盤對局，顯示著著法列表和雙方的準確率。" loading="lazy"></div>
+    <div>
+      <div class="eyebrow">該較真的時候，絕不含糊</div>
+      <h2>玩具的魅力。俱樂部的嚴謹。</h2>
+      <p class="lede">在黃銅和齒輪之下，是一場真正的西洋棋。</p>
+      <ul class="list">
+        <li><b>符合 FIDE 的規則</b>：王車易位、吃過路兵、升變、逼和、死局、重複局面、50 回合和 75 回合規則、超時。</li>
+        <li><b>9 個等級</b>，從初學者到全力的 Stockfish，也可以自訂。</li>
+        <li><b>一台真正的棋鐘</b>：1 到 30 分鐘，可帶或不帶加秒。可選的「摸子走子」規則。</li>
+        <li><b>對局分析</b>和 <b>PGN</b> 匯入：關鍵時刻、失誤、最佳著法。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split rev">
+    <div>
+      <div class="eyebrow">學得進去，也不覺得無聊</div>
+      <h2>一位會指點、會說話、會講解的教練。</h2>
+      <p>他指著棋盤上的格子，出聲解說你的對局。語音<b>在你自己的電腦上離線運行</b>，每一種語言的發音都經過校對。</p>
+      <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+        <div><b>360</b><span>節課：開局、陷阱、戰術</span></div>
+        <div><b>842</b><span>道謎題，執白或執黑</span></div>
+        <div><b>33</b><span>種語言，文字和語音</span></div>
+      </div>
+    </div>
+    <div class="shot"><img src="img/coach.webp" alt="教練指著棋盤上的格子，講解一枚棋子是怎麼走的。" loading="lazy"></div>
+  </div>
+</section>
+
+<section id="variety">
+  <div class="wrap">
+    <div class="eyebrow">同一張桌子，絕不重樣</div>
+    <h2>換佈景，就像換開局一樣。</h2>
+    <p class="lede">今晚，在雨中的火車車廂裡來一盤快棋。明天，在鸚鵡螺號大廳裡長考。一切都能混搭：房間、對手、棋子、棋盤、桌子、燈、棋鐘、時段和天氣。</p>
+
+    <div class="stats">
+      <div><b>27</b><span>個房間，從阿拉斯加木屋到軌道艙</span></div>
+      <div><b>24</b><span>個角色和 109 種變體</span></div>
+      <div><b>58</b><span>套棋子 · 42 種棋盤</span></div>
+      <div><b>18</b><span>張桌子 · 31 盞燈 · 12 台棋鐘</span></div>
+    </div>
+
+    <div class="gallery">
+      <figure class="big"><img src="img/salle-nautilus.webp" alt="鸚鵡螺號大廳" loading="lazy"><figcaption>鸚鵡螺號大廳</figcaption></figure>
+      <figure class="big"><img src="img/salle-wagon.webp" alt="火車車廂" loading="lazy"><figcaption>火車車廂</figcaption></figure>
+      <figure><img src="img/b11_airship.webp" alt="飛船" loading="lazy"><figcaption>飛船</figcaption></figure>
+      <figure><img src="img/b18_yacht.webp" alt="遊艇" loading="lazy"><figcaption>遊艇</figcaption></figure>
+      <figure><img src="img/b16_temple.webp" alt="沉沒神殿" loading="lazy"><figcaption>沉沒神殿</figcaption></figure>
+      <figure><img src="img/salle-orbitale.webp" alt="軌道艙" loading="lazy"><figcaption>軌道艙</figcaption></figure>
+      <figure><img src="img/d2_pluie.webp" alt="巴黎咖啡館" loading="lazy"><figcaption>巴黎咖啡館</figcaption></figure>
+      <figure><img src="img/salle-abri.webp" alt="防核掩體" loading="lazy"><figcaption>防核掩體</figcaption></figure>
+      <figure class="big"><img src="img/d4_orage.webp" alt="即時的時段與天氣" loading="lazy"><figcaption>即時的時段與天氣</figcaption></figure>
+      <figure class="big"><img src="img/c12_glow.webp" alt="在黑暗中發光的棋子" loading="lazy"><figcaption>在黑暗中發光的棋子</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split">
+    <div class="shot"><img src="img/k_pieces.webp" alt="訂製工坊：挑選棋子、材質和顏色。" loading="lazy"></div>
+    <div>
+      <div class="eyebrow">訂製</div>
+      <h2>你的棋子，你的材質，你的光。</h2>
+      <p>邊玩邊解鎖工坊：從<b>178 種材質</b>裡挑，從黃金到霓虹，還有玉石、瓷器和紅木，用在棋子、棋盤、棋桌和棋鐘上。再調你的燈：亮度、顏色、方向。</p>
+      <p>你還能決定<b>自己的樣子</b>：坐在桌邊的那雙手和身體，也會跟著變。</p>
+      <p class="muted">要是這還不夠，遊戲還開放 <b>mod</b> 支援：房間、棋子、角色、燈和棋鐘都能用 GLB 模型和 JSON 加進來，一行程式碼都不用寫。</p>
+    </div>
+  </div>
+</section>
+
+<section id="modes">
+  <div class="wrap">
+    <div class="eyebrow">六種玩法</div>
+    <h2>什麼樣的心情，都有合適的桌子。</h2>
+    <div class="modes">
+      <div class="mode"><h3>對局</h3><p>挑對手、挑等級、挑時限。之後就只剩你和棋盤。</p></div>
+      <div class="mode"><h3>帶教練的對局</h3><p>教練會點評關鍵時刻，但不會替你走棋。</p></div>
+      <div class="mode"><h3>課程</h3><p>從零開始講規則，然後在棋盤上示範開局、陷阱和戰術主題。</p></div>
+      <div class="mode"><h3>謎題</h3><p>按主題、按執子方，或者按你的薄弱環節篩選。進度會保存下來。</p></div>
+      <div class="mode"><h3>雙人對弈</h3><p>在同一塊螢幕上輪流坐莊，或者透過區域網路 IP 位址對戰。</p></div>
+      <div class="mode"><h3>分析</h3><p>重播存檔的對局，或者匯入 PGN，看看本來還能怎麼走。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tech">
+  <div class="wrap">
+    <div class="eyebrow">內部揭祕</div>
+    <h2>寫給想知道的人。</h2>
+    <div class="tech">
+      <div class="mode"><h3>為這款遊戲從頭編寫的規則引擎</h3><p>一個從零寫起的 C++17 函式庫負責產生合法著法，並對對局做出裁決。它通過了參考 <i>perft</i> 測試的驗證：<b>深度 5 的 4,865,609 個局面，不到一秒跑完</b>，零誤差。</p></div>
+      <div class="mode"><h3>FIDE 西洋棋規則</h3><p>被將軍時不能易位，也不能經過被攻擊的格子易位；被牽制的兵照樣可以吃過路兵；升變時也可以升成車、馬、象；逼和；將死；死局（子力不足、同色象、被堵死的兵牆）；三次和五次重複局面；50 回合和 75 回合規則。超時時，如果對手無法將死，就判和（第 6.9 條）。三次重複局面和 50 回合規則會自動判罰：不用申報。</p></div>
+      <div class="mode"><h3>思考的事交給 Stockfish</h3><p>發條棋手的決定和分析都來自 Stockfish：簡單的等級會收著打，最高等級則全力發揮。從初學者到俱樂部棋手，對誰都是真正的挑戰。</p></div>
+      <div class="mode"><h3>由腳本搭建起來的世界</h3><p>房間、發條棋手、家具和棋子都由程式碼生成，連它們的動作也是。以 Godot 渲染，在手機上最高每秒 144 幀；語音在本地合成，不需要帳號，也不需要連網。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="trailer">
+  <div class="wrap" style="text-align:center">
+    <div class="eyebrow">預告片</div>
+    <h2>兩分鐘，二十個房間，一局不朽的對局。</h2>
+    <p class="lede" style="margin:0 auto">莫菲的「歌劇對局」（巴黎，1858 年），在遊戲裡一著一步地重現。</p>
+    <div class="trailer">
+      <video controls preload="none" poster="img/f3_mat.webp">
+        <source src="video/trailer_en.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section class="band final">
+  <div class="wrap">
+    <h2>你的位子就在桌邊。</h2>
+    <p class="lede">Chess Automata 將在 2026 年 12 月到 2027 年 1 月之間推出，登陸 Windows、Linux、Steam Deck 和 PC 虛擬實境，還有 Android。</p>
+    <div class="cta">
+      <a class="btn btn-gold" href="STEAM_URL">加入我的 Steam 願望清單</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Chess Automata</span>
+    <span>以 Godot 製作 · 分析由 Stockfish 提供（GPL）</span>
+  </div>
+</footer>
+<script>document.querySelector('.nav select').addEventListener('change',function(e){try{localStorage.setItem('lang',e.target.selectedOptions[0].lang)}catch(x){}});</script>
+</body>
+</html>

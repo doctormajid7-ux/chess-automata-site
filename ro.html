@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ro" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Automata</title>
+<meta name="description" content="Un joc de șah 3D împotriva unor automate cu personalitate. 27 de săli, 24 de personaje, 360 de lecții, 842 de puzzle-uri și un motor care respectă Legile șahului ale FIDE. PC, Steam Deck, PCVR și Android.">
+<meta property="og:title" content="Chess Automata">
+<meta property="og:description" content="O masă. Un automat. O partidă de șah adevărată.">
+<meta property="og:image" content="img/poster.webp">
+<link rel="icon" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#120d09; --bg2:#1b140e; --paper:#efe4cf; --ink:#e9dcc4; --muted:#b5a48a;
+  --gold:#d6a85a; --gold2:#f0cf8e; --line:rgba(214,168,90,.22);
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:"Source Sans 3",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 var(--sans);overflow-x:hidden}
+img,video{display:block;max-width:100%}
+a{color:var(--gold2)}
+h1,h2,h3{font-variant-numeric:lining-nums;font-family:var(--serif);font-weight:600;line-height:1.1;margin:0 0 .5em;color:var(--paper)}
+h2{font-size:clamp(34px,5vw,56px)}
+h3{font-size:26px}
+p{margin:0 0 1em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.eyebrow{font:600 13px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.lede{font-size:21px;color:var(--ink);max-width:640px}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;font:600 16px/1 var(--sans);text-decoration:none;transition:transform .15s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn-gold{background:var(--gold);color:#1a120a}
+.btn-gold:hover{background:var(--gold2)}
+.btn-ghost{border:1px solid var(--line);color:var(--paper)}
+.btn-ghost:hover{background:rgba(214,168,90,.1)}
+
+/* Haut de page */
+.nav{position:fixed;inset:0 0 auto;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 24px;background:linear-gradient(#120d09cc,#120d0900)}
+.nav b{font:600 22px var(--serif);color:var(--paper);letter-spacing:.04em}
+.nav a.btn{padding:10px 18px;font-size:14px}
+.hero{position:relative;min-height:min(100svh,1000px);display:flex;align-items:flex-end;overflow:hidden}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#120d0933 0%,#120d0900 40%,#120d09ee 88%,var(--bg) 100%)}
+.hero .wrap{position:relative;z-index:1;padding-bottom:9vh;width:100%}
+.hero h1{font-size:clamp(56px,10vw,128px);letter-spacing:.02em;margin-bottom:.15em;color:var(--gold2);text-shadow:0 2px 30px #000}
+.hero .lede{font-size:clamp(20px,2.4vw,26px);text-shadow:0 1px 12px #000}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin:28px 0 22px}
+.platforms{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* Sections */
+section{padding:clamp(80px,12vw,140px) 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,80px);align-items:center}
+.split.rev>:first-child{order:2}
+.shot{border-radius:10px;overflow:hidden;box-shadow:0 30px 80px -20px #000;border:1px solid var(--line)}
+.shot video,.shot img{width:100%}
+.list{list-style:none;padding:0;margin:24px 0 0}
+.list li{padding:12px 0 12px 30px;border-top:1px solid var(--line);position:relative}
+.list li::before{content:"♞";position:absolute;left:0;color:var(--gold)}
+.band{background:var(--bg2);border-block:1px solid var(--line)}
+
+/* Chiffres */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:48px}
+.stats div{background:var(--bg);padding:26px 20px}
+.stats b{font-variant-numeric:lining-nums;display:block;font:600 44px/1 var(--serif);color:var(--gold2)}
+.stats span{font-size:15px;color:var(--muted)}
+
+/* Galerie */
+.gallery{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:48px}
+.gallery figure{margin:0;position:relative;border-radius:8px;overflow:hidden;grid-column:span 2}
+.gallery figure.big{grid-column:span 3}
+.gallery img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .5s}
+.gallery figure:hover img{transform:scale(1.04)}
+.gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 8px;font-size:14px;background:linear-gradient(#0000,#000c)}
+
+/* Modes */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+.mode{border:1px solid var(--line);border-radius:10px;padding:24px;background:#ffffff05}
+.mode h3{font-size:24px;color:var(--gold2)}
+.mode p{margin:0;color:var(--muted);font-size:16px}
+
+/* Technique */
+.tech{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:40px}
+.tech .mode p{color:var(--ink)}
+code{font-size:.9em;color:var(--gold2)}
+
+/* Bande-annonce */
+.trailer{max-width:1000px;margin:40px auto 0}
+.trailer video{width:100%;border-radius:10px;border:1px solid var(--line)}
+
+/* Fin */
+.final{text-align:center}
+.final .lede{margin:0 auto}
+.final .cta{justify-content:center}
+footer{padding:40px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+
+@media (max-width:860px){
+  .split{grid-template-columns:1fr}
+  .split.rev>:first-child{order:0}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .gallery{grid-template-columns:1fr 1fr}
+  .gallery figure,.gallery figure.big{grid-column:span 1}
+  .modes,.tech{grid-template-columns:1fr}
+}
+@media (max-width:480px){
+  .wrap{padding:0 16px}
+  .nav{padding:12px 16px}
+  .nav a.btn{display:none}
+  .gallery{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .gallery img{transition:none}
+}
+.nav-r{display:flex;gap:10px;align-items:center}
+.nav select{background:#120d09cc;color:var(--paper);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font:14px var(--sans)}
+[dir=rtl] .list li{padding:12px 30px 12px 0}
+[dir=rtl] .list li::before{left:auto;right:0}
+</style>
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="fr" href="fr.html">
+<link rel="alternate" hreflang="de" href="de.html">
+<link rel="alternate" hreflang="es" href="es.html">
+<link rel="alternate" hreflang="it" href="it.html">
+<link rel="alternate" hreflang="pt" href="pt.html">
+<link rel="alternate" hreflang="nl" href="nl.html">
+<link rel="alternate" hreflang="pl" href="pl.html">
+<link rel="alternate" hreflang="cs" href="cs.html">
+<link rel="alternate" hreflang="sk" href="sk.html">
+<link rel="alternate" hreflang="sl" href="sl.html">
+<link rel="alternate" hreflang="hr" href="hr.html">
+<link rel="alternate" hreflang="hu" href="hu.html">
+<link rel="alternate" hreflang="ro" href="ro.html">
+<link rel="alternate" hreflang="bg" href="bg.html">
+<link rel="alternate" hreflang="el" href="el.html">
+<link rel="alternate" hreflang="ru" href="ru.html">
+<link rel="alternate" hreflang="uk" href="uk.html">
+<link rel="alternate" hreflang="lt" href="lt.html">
+<link rel="alternate" hreflang="lv" href="lv.html">
+<link rel="alternate" hreflang="et" href="et.html">
+<link rel="alternate" hreflang="fi" href="fi.html">
+<link rel="alternate" hreflang="sv" href="sv.html">
+<link rel="alternate" hreflang="da" href="da.html">
+<link rel="alternate" hreflang="tr" href="tr.html">
+<link rel="alternate" hreflang="ar" href="ar.html">
+<link rel="alternate" hreflang="hi" href="hi.html">
+<link rel="alternate" hreflang="id" href="id.html">
+<link rel="alternate" hreflang="vi" href="vi.html">
+<link rel="alternate" hreflang="ja" href="ja.html">
+<link rel="alternate" hreflang="ko" href="ko.html">
+<link rel="alternate" hreflang="zh-Hans" href="zh-Hans.html">
+<link rel="alternate" hreflang="zh-Hant" href="zh-Hant.html">
+</head>
+<body>
+
+<nav class="nav">
+  <b>Chess Automata</b>
+  <div class="nav-r">
+    <select aria-label="Limbă" onchange="location.href=this.value"><option value="index.html" lang="en">English</option><option value="fr.html" lang="fr">Français</option><option value="de.html" lang="de">Deutsch</option><option value="es.html" lang="es">Español</option><option value="it.html" lang="it">Italiano</option><option value="pt.html" lang="pt">Português</option><option value="nl.html" lang="nl">Nederlands</option><option value="pl.html" lang="pl">Polski</option><option value="cs.html" lang="cs">Čeština</option><option value="sk.html" lang="sk">Slovenčina</option><option value="sl.html" lang="sl">Slovenščina</option><option value="hr.html" lang="hr">Hrvatski</option><option value="hu.html" lang="hu">Magyar</option><option value="ro.html" selected lang="ro">Română</option><option value="bg.html" lang="bg">Български</option><option value="el.html" lang="el">Ελληνικά</option><option value="ru.html" lang="ru">Русский</option><option value="uk.html" lang="uk">Українська</option><option value="lt.html" lang="lt">Lietuvių</option><option value="lv.html" lang="lv">Latviešu</option><option value="et.html" lang="et">Eesti</option><option value="fi.html" lang="fi">Suomi</option><option value="sv.html" lang="sv">Svenska</option><option value="da.html" lang="da">Dansk</option><option value="tr.html" lang="tr">Türkçe</option><option value="ar.html" lang="ar">العربية</option><option value="hi.html" lang="hi">हिन्दी</option><option value="id.html" lang="id">Bahasa Indonesia</option><option value="vi.html" lang="vi">Tiếng Việt</option><option value="ja.html" lang="ja">日本語</option><option value="ko.html" lang="ko">한국어</option><option value="zh-Hans.html" lang="zh-Hans">简体中文</option><option value="zh-Hant.html" lang="zh-Hant">繁體中文</option></select>
+    <a class="btn btn-gold" href="STEAM_URL">Lista de dorințe Steam</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <video autoplay muted loop playsinline poster="img/poster.webp" aria-hidden="true">
+    <source src="video/eveil.mp4" type="video/mp4">
+  </video>
+  <div class="wrap">
+    <div class="eyebrow">Joc de șah 3D</div>
+    <h1>Chess Automata</h1>
+    <p class="lede">O masă, o lampă, un ceas de șah. În fața ta, un automat care îți strânge mâna, gândește, ezită, își notează mutările… și joacă pe bune.</p>
+    <div class="cta">
+      <a class="btn btn-gold" href="STEAM_URL">Adaugă pe lista mea de dorințe</a>
+      <a class="btn btn-ghost" href="#trailer">▶ Vezi trailerul</a>
+    </div>
+    <div class="platforms">Windows · Linux · Steam Deck · PCVR · Android — decembrie 2026 / ianuarie 2027</div>
+  </div>
+</header>
+
+<section id="alive">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">Cineva dincolo de tablă</div>
+      <h2>Nu e un ecran. E un adversar.</h2>
+      <p class="lede">Pe un site de șah, adversarul e un nume de utilizator. Aici, stă la masa ta.</p>
+      <ul class="list">
+        <li>Te întâmpină cu o <b>strângere de mână</b>, întinde mâna după piese, le așază și <b>apasă ceasul</b>.</li>
+        <li>Se <b>uită la tine</b>, gândește și uneori se mișcă puțin rigid sau ezită: e o mașină, și se simte.</li>
+        <li>Își <b>notează fiecare mutare</b> pe foaia de partidă, cu stiloul în mână.</li>
+        <li>Fiecare are un nume, o poveste și un temperament: Sir Sprocket, Madame Arc, Căpitanul Nemo, Pawsy pisica, Becquerel robotul nuclear…</li>
+      </ul>
+    </div>
+    <div class="shot"><img src="img/a2_eveil.webp" alt="Un automat din lemn și alamă se trezește în fața jucătorului, în lumina unei lămpi." loading="lazy"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split rev">
+    <div>
+      <div class="eyebrow">Și dacă dai click pe el…</div>
+      <h2>132 de reacții mici de descoperit.</h2>
+      <p>Panda scoate un bambus din craniu. Gorila cu abur fluieră când partida se întoarce împotriva ta. Lupul zăpezilor tremură până îi cresc doi țurțuri din nas. Porumbeii se așază pe împăratul de bronz.</p>
+      <p class="muted">În timpul partidei, se poartă frumos. Între mutări, au câteva surprize pregătite.</p>
+    </div>
+    <div class="shot">
+      <video autoplay muted loop playsinline poster="img/j_panda_automaton.webp" aria-label="Automatul panda împinge un bambus telescopic din cap.">
+        <source src="video/gag.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section id="serious">
+  <div class="wrap split">
+    <div class="shot"><img src="img/analyse.webp" alt="Analiza unei partide în cabana din Alaska, cu lista mutărilor și acuratețea fiecărei părți." loading="lazy"></div>
+    <div>
+      <div class="eyebrow">Serios când contează</div>
+      <h2>Farmecul unei jucării. Rigurozitatea unui club.</h2>
+      <p class="lede">Sub alamă și angrenaje, e o partidă de șah adevărată.</p>
+      <ul class="list">
+        <li><b>Reguli conforme FIDE</b>: rocadă, captură în trecere, promovare, pat, poziții moarte, repetări, regula celor 50 și 75 de mutări, căderea steagului.</li>
+        <li><b>9 niveluri</b>, de la începător la Stockfish la putere maximă, sau o setare personalizată.</li>
+        <li><b>Ceas de șah real</b>: de la 1 la 30 de minute, cu sau fără increment. Regula „piesă atinsă, piesă jucată”, opțională.</li>
+        <li><b>Analiză</b> a partidelor tale și import <b>PGN</b>: momente cheie, greșeli, cele mai bune mutări.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split rev">
+    <div>
+      <div class="eyebrow">Învață fără plictiseală</div>
+      <h2>Un antrenor care arată, vorbește și explică.</h2>
+      <p>Arată casele cu degetul și comentează partida cu voce tare. Vocea rulează <b>pe calculatorul tău, offline</b>, iar pronunția e verificată limbă cu limbă.</p>
+      <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+        <div><b>360</b><span>lecții: deschideri, capcane, tactică</span></div>
+        <div><b>842</b><span>puzzle-uri, cu alb sau cu negru</span></div>
+        <div><b>33</b><span>limbi, text și voce</span></div>
+      </div>
+    </div>
+    <div class="shot"><img src="img/coach.webp" alt="Antrenorul explică mersul unei piese arătând casele de pe tabla de șah." loading="lazy"></div>
+  </div>
+</section>
+
+<section id="variety">
+  <div class="wrap">
+    <div class="eyebrow">Niciodată de două ori aceeași masă</div>
+    <h2>Schimbă decorul cum schimbi deschiderea.</h2>
+    <p class="lede">Astăzi, o partidă rapidă într-un vagon de tren, sub ploaie. Mâine, o lungă cugetare în salonul Nautilus. Totul se combină: sala, adversarul, piesele, tabla, masa, lampa, ceasul, ora și vremea.</p>
+
+    <div class="stats">
+      <div><b>27</b><span>săli, de la cabana din Alaska la capsula orbitală</span></div>
+      <div><b>24</b><span>personaje și 109 variante</span></div>
+      <div><b>58</b><span>seturi de piese · 42 de table</span></div>
+      <div><b>18</b><span>mese · 31 de lămpi · 12 ceasuri</span></div>
+    </div>
+
+    <div class="gallery">
+      <figure class="big"><img src="img/salle-nautilus.webp" alt="Salonul Nautilus" loading="lazy"><figcaption>Salonul Nautilus</figcaption></figure>
+      <figure class="big"><img src="img/salle-wagon.webp" alt="Vagonul de tren" loading="lazy"><figcaption>Vagonul de tren</figcaption></figure>
+      <figure><img src="img/b11_airship.webp" alt="Dirijabilul" loading="lazy"><figcaption>Dirijabilul</figcaption></figure>
+      <figure><img src="img/b18_yacht.webp" alt="Iahtul" loading="lazy"><figcaption>Iahtul</figcaption></figure>
+      <figure><img src="img/b16_temple.webp" alt="Templul scufundat" loading="lazy"><figcaption>Templul scufundat</figcaption></figure>
+      <figure><img src="img/salle-orbitale.webp" alt="Capsula orbitală" loading="lazy"><figcaption>Capsula orbitală</figcaption></figure>
+      <figure><img src="img/d2_pluie.webp" alt="Cafeneaua pariziană" loading="lazy"><figcaption>Cafeneaua pariziană</figcaption></figure>
+      <figure><img src="img/salle-abri.webp" alt="Adăpostul antiatomic" loading="lazy"><figcaption>Adăpostul antiatomic</figcaption></figure>
+      <figure class="big"><img src="img/d4_orage.webp" alt="Ora și vremea în timp real" loading="lazy"><figcaption>Ora și vremea în timp real</figcaption></figure>
+      <figure class="big"><img src="img/c12_glow.webp" alt="Piese care strălucesc în întuneric" loading="lazy"><figcaption>Piese care strălucesc în întuneric</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split">
+    <div class="shot"><img src="img/k_pieces.webp" alt="Atelierul „La comandă”: alegerea pieselor, a materialelor și a culorilor." loading="lazy"></div>
+    <div>
+      <div class="eyebrow">La comandă</div>
+      <h2>Setul tău, materialele tale, lumina ta.</h2>
+      <p>Joacă pentru a debloca atelierul: alege dintre <b>178 de materiale</b>, de la aur la neon, trecând prin jad, porțelan și lemn de trandafir, pentru piese, tablă, masă și ceas. Reglează-ți lampa: intensitate, culoare, direcție.</p>
+      <p>Îți alegi și <b>propria înfățișare</b>: mâinile și corpul tău de la masă se schimbă odată cu ea.</p>
+      <p class="muted">Și dacă nu e destul, jocul e deschis către <b>moduri</b>: săli, piese, personaje, lămpi și ceasuri ca modele GLB și JSON, fără o singură linie de cod.</p>
+    </div>
+  </div>
+</section>
+
+<section id="modes">
+  <div class="wrap">
+    <div class="eyebrow">Șase moduri de a juca</div>
+    <h2>O masă pentru fiecare chef.</h2>
+    <div class="modes">
+      <div class="mode"><h3>Partidă</h3><p>Adversarul, nivelul, ritmul tău de joc. Apoi rămân doar tu și tabla.</p></div>
+      <div class="mode"><h3>Partidă cu antrenor</h3><p>Antrenorul comentează momentele cheie, fără să joace în locul tău.</p></div>
+      <div class="mode"><h3>Lecții</h3><p>Regulile de la zero, apoi deschideri, capcane și teme tactice, arătate pe tablă.</p></div>
+      <div class="mode"><h3>Puzzle-uri</h3><p>Filtrează după temă, după culoare sau după punctele tale slabe. Progresul e salvat.</p></div>
+      <div class="mode"><h3>Doi jucători</h3><p>Pe același ecran, schimbând locurile, sau în rețea locală prin adresă IP.</p></div>
+      <div class="mode"><h3>Analiză</h3><p>Rejoacă o partidă salvată sau importată în PGN și vezi ce s-ar fi putut juca.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tech">
+  <div class="wrap">
+    <div class="eyebrow">Sub capotă</div>
+    <h2>Pentru cei care vor să știe.</h2>
+    <div class="tech">
+      <div class="mode"><h3>Un motor de reguli scris pentru joc</h3><p>O bibliotecă C++17 scrisă de la zero generează mutările legale și arbitrează partida. E validată cu testele de referință <i>perft</i>: <b>4.865.609 poziții la adâncimea 5 în mai puțin de o secundă</b>, fără nicio nepotrivire.</p></div>
+      <div class="mode"><h3>Legile șahului ale FIDE</h3><p>Fără rocadă din șah sau printr-o casă atacată, captură în trecere (chiar și cu piesa legată), subpromovare, pat, mat, poziții moarte (material insuficient, nebuni de aceeași culoare, ziduri de pioni blocate), repetare triplă și cvintuplă, regula celor 50 și 75 de mutări. La căderea steagului, partida se declară remiză dacă adversarul nu poate da mat (art. 6.9). Repetarea triplă și regula celor 50 de mutări se aplică automat: nu trebuie să le revendici.</p></div>
+      <div class="mode"><h3>Stockfish se ocupă de gândire</h3><p>Deciziile automatului și analiza vin de la Stockfish, ținut în frâu la nivelurile ușoare și dezlănțuit la ultimul. O provocare reală pentru toți, de la începător la jucător de club.</p></div>
+      <div class="mode"><h3>O lume construită din scripturi</h3><p>Sălile, automatele, mobilierul și piesele sunt generate de cod, la fel și gesturile lor. Randate cu Godot, până la 144 de cadre pe secundă pe telefoane, voce sintetizată local, fără cont și fără conexiune.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="trailer">
+  <div class="wrap" style="text-align:center">
+    <div class="eyebrow">Trailer</div>
+    <h2>Două minute, douăzeci de săli, o partidă nemuritoare.</h2>
+    <p class="lede" style="margin:0 auto">Partida Operei a lui Morphy (Paris, 1858), jucată mutare cu mutare prin tot jocul.</p>
+    <div class="trailer">
+      <video controls preload="none" poster="img/f3_mat.webp">
+        <source src="video/trailer_en.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section class="band final">
+  <div class="wrap">
+    <h2>Locul tău e la masă.</h2>
+    <p class="lede">Chess Automata apare între decembrie 2026 și ianuarie 2027 pe Windows, Linux, Steam Deck și în realitate virtuală pe PC, precum și pe Android.</p>
+    <div class="cta">
+      <a class="btn btn-gold" href="STEAM_URL">Adaugă pe lista mea de dorințe Steam</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Chess Automata</span>
+    <span>Făcut cu Godot · Analiză de Stockfish (GPL)</span>
+  </div>
+</footer>
+<script>document.querySelector('.nav select').addEventListener('change',function(e){try{localStorage.setItem('lang',e.target.selectedOptions[0].lang)}catch(x){}});</script>
+</body>
+</html>

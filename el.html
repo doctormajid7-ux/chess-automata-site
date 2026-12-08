@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="el" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Automata</title>
+<meta name="description" content="Ένα 3D παιχνίδι σκακιού απέναντι σε αυτόματα με αληθινό χαρακτήρα. 27 δωμάτια, 24 χαρακτήρες, 360 μαθήματα, 842 γρίφοι και μια μηχανή κανόνων που ακολουθεί τους Κανονισμούς Σκακιού της FIDE. PC, Steam Deck, PCVR και Android.">
+<meta property="og:title" content="Chess Automata">
+<meta property="og:description" content="Ένα τραπέζι. Ένα αυτόματο. Μια αληθινή παρτίδα σκάκι.">
+<meta property="og:image" content="img/poster.webp">
+<link rel="icon" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#120d09; --bg2:#1b140e; --paper:#efe4cf; --ink:#e9dcc4; --muted:#b5a48a;
+  --gold:#d6a85a; --gold2:#f0cf8e; --line:rgba(214,168,90,.22);
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:"Source Sans 3",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 var(--sans);overflow-x:hidden}
+img,video{display:block;max-width:100%}
+a{color:var(--gold2)}
+h1,h2,h3{font-variant-numeric:lining-nums;font-family:var(--serif);font-weight:600;line-height:1.1;margin:0 0 .5em;color:var(--paper)}
+h2{font-size:clamp(34px,5vw,56px)}
+h3{font-size:26px}
+p{margin:0 0 1em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.eyebrow{font:600 13px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.lede{font-size:21px;color:var(--ink);max-width:640px}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;font:600 16px/1 var(--sans);text-decoration:none;transition:transform .15s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn-gold{background:var(--gold);color:#1a120a}
+.btn-gold:hover{background:var(--gold2)}
+.btn-ghost{border:1px solid var(--line);color:var(--paper)}
+.btn-ghost:hover{background:rgba(214,168,90,.1)}
+
+/* Haut de page */
+.nav{position:fixed;inset:0 0 auto;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 24px;background:linear-gradient(#120d09cc,#120d0900)}
+.nav b{font:600 22px var(--serif);color:var(--paper);letter-spacing:.04em}
+.nav a.btn{padding:10px 18px;font-size:14px}
+.hero{position:relative;min-height:min(100svh,1000px);display:flex;align-items:flex-end;overflow:hidden}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#120d0933 0%,#120d0900 40%,#120d09ee 88%,var(--bg) 100%)}
+.hero .wrap{position:relative;z-index:1;padding-bottom:9vh;width:100%}
+.hero h1{font-size:clamp(56px,10vw,128px);letter-spacing:.02em;margin-bottom:.15em;color:var(--gold2);text-shadow:0 2px 30px #000}
+.hero .lede{font-size:clamp(20px,2.4vw,26px);text-shadow:0 1px 12px #000}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin:28px 0 22px}
+.platforms{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* Sections */
+section{padding:clamp(80px,12vw,140px) 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,80px);align-items:center}
+.split.rev>:first-child{order:2}
+.shot{border-radius:10px;overflow:hidden;box-shadow:0 30px 80px -20px #000;border:1px solid var(--line)}
+.shot video,.shot img{width:100%}
+.list{list-style:none;padding:0;margin:24px 0 0}
+.list li{padding:12px 0 12px 30px;border-top:1px solid var(--line);position:relative}
+.list li::before{content:"♞";position:absolute;left:0;color:var(--gold)}
+.band{background:var(--bg2);border-block:1px solid var(--line)}
+
+/* Chiffres */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:48px}
+.stats div{background:var(--bg);padding:26px 20px}
+.stats b{font-variant-numeric:lining-nums;display:block;font:600 44px/1 var(--serif);color:var(--gold2)}
+.stats span{font-size:15px;color:var(--muted)}
+
+/* Galerie */
+.gallery{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:48px}
+.gallery figure{margin:0;position:relative;border-radius:8px;overflow:hidden;grid-column:span 2}
+.gallery figure.big{grid-column:span 3}
+.gallery img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .5s}
+.gallery figure:hover img{transform:scale(1.04)}
+.gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 8px;font-size:14px;background:linear-gradient(#0000,#000c)}
+
+/* Modes */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+.mode{border:1px solid var(--line);border-radius:10px;padding:24px;background:#ffffff05}
+.mode h3{font-size:24px;color:var(--gold2)}
+.mode p{margin:0;color:var(--muted);font-size:16px}
+
+/* Technique */
+.tech{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:40px}
+.tech .mode p{color:var(--ink)}
+code{font-size:.9em;color:var(--gold2)}
+
+/* Bande-annonce */
+.trailer{max-width:1000px;margin:40px auto 0}
+.trailer video{width:100%;border-radius:10px;border:1px solid var(--line)}
+
+/* Fin */
+.final{text-align:center}
+.final .lede{margin:0 auto}
+.final .cta{justify-content:center}
+footer{padding:40px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+
+@media (max-width:860px){
+  .split{grid-template-columns:1fr}
+  .split.rev>:first-child{order:0}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .gallery{grid-template-columns:1fr 1fr}
+  .gallery figure,.gallery figure.big{grid-column:span 1}
+  .modes,.tech{grid-template-columns:1fr}
+}
+@media (max-width:480px){
+  .wrap{padding:0 16px}
+  .nav{padding:12px 16px}
+  .nav a.btn{display:none}
+  .gallery{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .gallery img{transition:none}
+}
+.nav-r{display:flex;gap:10px;align-items:center}
+.nav select{background:#120d09cc;color:var(--paper);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font:14px var(--sans)}
+[dir=rtl] .list li{padding:12px 30px 12px 0}
+[dir=rtl] .list li::before{left:auto;right:0}
+</style>
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="fr" href="fr.html">
+<link rel="alternate" hreflang="de" href="de.html">
+<link rel="alternate" hreflang="es" href="es.html">
+<link rel="alternate" hreflang="it" href="it.html">
+<link rel="alternate" hreflang="pt" href="pt.html">
+<link rel="alternate" hreflang="nl" href="nl.html">
+<link rel="alternate" hreflang="pl" href="pl.html">
+<link rel="alternate" hreflang="cs" href="cs.html">
+<link rel="alternate" hreflang="sk" href="sk.html">
+<link rel="alternate" hreflang="sl" href="sl.html">
+<link rel="alternate" hreflang="hr" href="hr.html">
+<link rel="alternate" hreflang="hu" href="hu.html">
+<link rel="alternate" hreflang="ro" href="ro.html">
+<link rel="alternate" hreflang="bg" href="bg.html">
+<link rel="alternate" hreflang="el" href="el.html">
+<link rel="alternate" hreflang="ru" href="ru.html">
+<link rel="alternate" hreflang="uk" href="uk.html">
+<link rel="alternate" hreflang="lt" href="lt.html">
+<link rel="alternate" hreflang="lv" href="lv.html">
+<link rel="alternate" hreflang="et" href="et.html">
+<link rel="alternate" hreflang="fi" href="fi.html">
+<link rel="alternate" hreflang="sv" href="sv.html">
+<link rel="alternate" hreflang="da" href="da.html">
+<link rel="alternate" hreflang="tr" href="tr.html">
+<link rel="alternate" hreflang="ar" href="ar.html">
+<link rel="alternate" hreflang="hi" href="hi.html">
+<link rel="alternate" hreflang="id" href="id.html">
+<link rel="alternate" hreflang="vi" href="vi.html">
+<link rel="alternate" hreflang="ja" href="ja.html">
+<link rel="alternate" hreflang="ko" href="ko.html">
+<link rel="alternate" hreflang="zh-Hans" href="zh-Hans.html">
+<link rel="alternate" hreflang="zh-Hant" href="zh-Hant.html">
+</head>
+<body>
+
+<nav class="nav">
+  <b>Chess Automata</b>
+  <div class="nav-r">
+    <select aria-label="Γλώσσα" onchange="location.href=this.value"><option value="index.html" lang="en">English</option><option value="fr.html" lang="fr">Français</option><option value="de.html" lang="de">Deutsch</option><option value="es.html" lang="es">Español</option><option value="it.html" lang="it">Italiano</option><option value="pt.html" lang="pt">Português</option><option value="nl.html" lang="nl">Nederlands</option><option value="pl.html" lang="pl">Polski</option><option value="cs.html" lang="cs">Čeština</option><option value="sk.html" lang="sk">Slovenčina</option><option value="sl.html" lang="sl">Slovenščina</option><option value="hr.html" lang="hr">Hrvatski</option><option value="hu.html" lang="hu">Magyar</option><option value="ro.html" lang="ro">Română</option><option value="bg.html" lang="bg">Български</option><option value="el.html" selected lang="el">Ελληνικά</option><option value="ru.html" lang="ru">Русский</option><option value="uk.html" lang="uk">Українська</option><option value="lt.html" lang="lt">Lietuvių</option><option value="lv.html" lang="lv">Latviešu</option><option value="et.html" lang="et">Eesti</option><option value="fi.html" lang="fi">Suomi</option><option value="sv.html" lang="sv">Svenska</option><option value="da.html" lang="da">Dansk</option><option value="tr.html" lang="tr">Türkçe</option><option value="ar.html" lang="ar">العربية</option><option value="hi.html" lang="hi">हिन्दी</option><option value="id.html" lang="id">Bahasa Indonesia</option><option value="vi.html" lang="vi">Tiếng Việt</option><option value="ja.html" lang="ja">日本語</option><option value="ko.html" lang="ko">한국어</option><option value="zh-Hans.html" lang="zh-Hans">简体中文</option><option value="zh-Hant.html" lang="zh-Hant">繁體中文</option></select>
+    <a class="btn btn-gold" href="STEAM_URL">Λίστα επιθυμιών στο Steam</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <video autoplay muted loop playsinline poster="img/poster.webp" aria-hidden="true">
+    <source src="video/eveil.mp4" type="video/mp4">
+  </video>
+  <div class="wrap">
+    <div class="eyebrow">3D παιχνίδι σκακιού</div>
+    <h1>Chess Automata</h1>
+    <p class="lede">Ένα τραπέζι, μια λάμπα, ένα σκακιστικό ρολόι. Απέναντί σου, ένα αυτόματο που σου σφίγγει το χέρι, σκέφτεται, διστάζει, γράφει τις κινήσεις του… και παίζει στ’ αλήθεια.</p>
+    <div class="cta">
+      <a class="btn btn-gold" href="STEAM_URL">Πρόσθεσέ το στη λίστα επιθυμιών μου</a>
+      <a class="btn btn-ghost" href="#trailer">▶ Δες το τρέιλερ</a>
+    </div>
+    <div class="platforms">Windows · Linux · Steam Deck · PCVR · Android — Δεκέμβριος 2026 / Ιανουάριος 2027</div>
+  </div>
+</header>
+
+<section id="alive">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">Κάποιος απέναντι στη σκακιέρα</div>
+      <h2>Δεν είναι οθόνη. Είναι αντίπαλος.</h2>
+      <p class="lede">Σε έναν σκακιστικό ιστότοπο, ο αντίπαλός σου είναι ένα όνομα χρήστη. Εδώ κάθεται στο τραπέζι σου.</p>
+      <ul class="list">
+        <li>Σε χαιρετά με <b>χειραψία</b>, απλώνει το χέρι στα κομμάτια του, τα τοποθετεί και <b>πατάει το ρολόι</b>.</li>
+        <li>Σε <b>κοιτάζει</b>, σκέφτεται και μερικές φορές κινείται λίγο άκαμπτα ή διστάζει: είναι μηχανή και το νιώθεις.</li>
+        <li><b>Γράφει κάθε κίνηση</b> στο φύλλο καταγραφής του, με το στυλό στο χέρι.</li>
+        <li>Καθένα έχει όνομα, ιστορία και ιδιοσυγκρασία: Sir Sprocket, Μαντάμ Ελατήριο, Πλοίαρχος Νέμο, ο γάτος Pawsy, ο Becquerel ο πυρηνικός ρομπότ…</li>
+      </ul>
+    </div>
+    <div class="shot"><img src="img/a2_eveil.webp" alt="Ένα αυτόματο από ξύλο και ορείχαλκο ξυπνά μπροστά στον παίκτη, στο φως μιας λάμπας." loading="lazy"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split rev">
+    <div>
+      <div class="eyebrow">Κι αν κάνεις κλικ πάνω του…</div>
+      <h2>132 μικρές αντιδράσεις για ανακάλυψη.</h2>
+      <p>Το πάντα βγάζει ένα μπαμπού από το κρανίο του. Ο ατμοκίνητος γορίλας σφυρίζει όταν η παρτίδα γυρίζει εναντίον σου. Ο λύκος των χιονιών τρέμει ώσπου να φυτρώσουν δύο παγοκρύσταλλοι από τη μύτη του. Περιστέρια προσγειώνονται στον Χάλκινο Αυτοκράτορα.</p>
+      <p class="muted">Κατά τη διάρκεια της παρτίδας φέρονται σωστά. Ανάμεσα στις κινήσεις, σου επιφυλάσσουν μερικές εκπλήξεις.</p>
+    </div>
+    <div class="shot">
+      <video autoplay muted loop playsinline poster="img/j_panda_automaton.webp" aria-label="Το αυτόματο πάντα σπρώχνει ένα τηλεσκοπικό μπαμπού έξω από το κεφάλι του.">
+        <source src="video/gag.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section id="serious">
+  <div class="wrap split">
+    <div class="shot"><img src="img/analyse.webp" alt="Ανάλυση παρτίδας στην καλύβα στην Αλάσκα, με τη λίστα κινήσεων και την ακρίβεια κάθε πλευράς." loading="lazy"></div>
+    <div>
+      <div class="eyebrow">Σοβαρό όταν μετράει</div>
+      <h2>Η γοητεία του παιχνιδιού. Η αυστηρότητα του συλλόγου.</h2>
+      <p class="lede">Κάτω από τον ορείχαλκο και τα γρανάζια, είναι πραγματικό σκάκι.</p>
+      <ul class="list">
+        <li><b>Κανόνες κατά FIDE</b>: ροκέ, αν πασάν, προαγωγή, πατ, νεκρές θέσεις, επαναλήψεις, κανόνες 50 και 75 κινήσεων, πτώση σημαίας.</li>
+        <li><b>9 επίπεδα</b>, από αρχάριο έως Stockfish πλήρους ισχύος, ή δική σου ρύθμιση.</li>
+        <li><b>Πραγματικό σκακιστικό ρολόι</b>: 1 έως 30 λεπτά, με ή χωρίς προσαύξηση. Προαιρετικά, «ό,τι πιάνεις, το παίζεις».</li>
+        <li><b>Ανάλυση</b> των παρτίδων σου και <b>εισαγωγή PGN</b>: στιγμές-κλειδιά, λάθη, καλύτερες κινήσεις.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split rev">
+    <div>
+      <div class="eyebrow">Μάθηση χωρίς πλήξη</div>
+      <h2>Ένας προπονητής που δείχνει, μιλά και εξηγεί.</h2>
+      <p>Δείχνει τα τετράγωνα και σχολιάζει την παρτίδα σου φωναχτά. Η φωνή τρέχει <b>στο μηχάνημά σου, εκτός σύνδεσης</b>, και η προφορά της ελέγχεται γλώσσα προς γλώσσα.</p>
+      <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+        <div><b>360</b><span>μαθήματα: ανοίγματα, παγίδες, τακτική</span></div>
+        <div><b>842</b><span>γρίφοι, με τα λευκά ή με τα μαύρα</span></div>
+        <div><b>33</b><span>γλώσσες, κείμενο και φωνή</span></div>
+      </div>
+    </div>
+    <div class="shot"><img src="img/coach.webp" alt="Ο προπονητής εξηγεί πώς κινείται ένα κομμάτι δείχνοντας τα τετράγωνα της σκακιέρας." loading="lazy"></div>
+  </div>
+</section>
+
+<section id="variety">
+  <div class="wrap">
+    <div class="eyebrow">Ποτέ το ίδιο τραπέζι δύο φορές</div>
+    <h2>Άλλαξε το σκηνικό όπως αλλάζεις το άνοιγμά σου.</h2>
+    <p class="lede">Απόψε, μια γρήγορη παρτίδα σ’ ένα βαγόνι τρένου κάτω απ’ τη βροχή. Αύριο, μια μεγάλη σκέψη στο σαλόνι του Ναυτίλου. Όλα ανακατεύονται: το δωμάτιο, ο αντίπαλος, τα κομμάτια, η σκακιέρα, το τραπέζι, η λάμπα, το ρολόι, η ώρα και ο καιρός.</p>
+
+    <div class="stats">
+      <div><b>27</b><span>δωμάτια, από μια καλύβα στην Αλάσκα έως μια τροχιακή κάψουλα</span></div>
+      <div><b>24</b><span>χαρακτήρες και 109 παραλλαγές</span></div>
+      <div><b>58</b><span>σκακιστικά σετ · 42 σκακιέρες</span></div>
+      <div><b>18</b><span>τραπέζια · 31 λάμπες · 12 ρολόγια</span></div>
+    </div>
+
+    <div class="gallery">
+      <figure class="big"><img src="img/salle-nautilus.webp" alt="Το σαλόνι του Ναυτίλου" loading="lazy"><figcaption>Το σαλόνι του Ναυτίλου</figcaption></figure>
+      <figure class="big"><img src="img/salle-wagon.webp" alt="Το βαγόνι του τρένου" loading="lazy"><figcaption>Το βαγόνι του τρένου</figcaption></figure>
+      <figure><img src="img/b11_airship.webp" alt="Το αερόπλοιο" loading="lazy"><figcaption>Το αερόπλοιο</figcaption></figure>
+      <figure><img src="img/b18_yacht.webp" alt="Η θαλαμηγός" loading="lazy"><figcaption>Η θαλαμηγός</figcaption></figure>
+      <figure><img src="img/b16_temple.webp" alt="Ο βυθισμένος ναός" loading="lazy"><figcaption>Ο βυθισμένος ναός</figcaption></figure>
+      <figure><img src="img/salle-orbitale.webp" alt="Τροχιακή κάψουλα" loading="lazy"><figcaption>Τροχιακή κάψουλα</figcaption></figure>
+      <figure><img src="img/d2_pluie.webp" alt="Παριζιάνικο καφέ" loading="lazy"><figcaption>Παριζιάνικο καφέ</figcaption></figure>
+      <figure><img src="img/salle-abri.webp" alt="Αντιπυρηνικό καταφύγιο" loading="lazy"><figcaption>Αντιπυρηνικό καταφύγιο</figcaption></figure>
+      <figure class="big"><img src="img/d4_orage.webp" alt="Πραγματική ώρα και καιρός" loading="lazy"><figcaption>Πραγματική ώρα και καιρός</figcaption></figure>
+      <figure class="big"><img src="img/c12_glow.webp" alt="Κομμάτια που λάμπουν στο σκοτάδι" loading="lazy"><figcaption>Κομμάτια που λάμπουν στο σκοτάδι</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split">
+    <div class="shot"><img src="img/k_pieces.webp" alt="Το εργαστήρι «Κατά παραγγελία»: επιλογή κομματιών, υλικών και χρωμάτων." loading="lazy"></div>
+    <div>
+      <div class="eyebrow">Κατά παραγγελία</div>
+      <h2>Το σετ σου, τα υλικά σου, το φως σου.</h2>
+      <p>Παίξε για να ξεκλειδώσεις το εργαστήρι: διάλεξε από <b>178 υλικά</b>, από χρυσό έως νέον, περνώντας από νέφρι, πορσελάνη και παλίσανδρο, για τα κομμάτια, τη σκακιέρα, το τραπέζι και το ρολόι σου. Ρύθμισε τη λάμπα: φωτεινότητα, χρώμα, κατεύθυνση.</p>
+      <p>Διαλέγεις επίσης <b>τη δική σου εμφάνιση</b>: τα χέρια και το σώμα σου στο τραπέζι αλλάζουν μαζί της.</p>
+      <p class="muted">Κι αν δεν σου φτάνει αυτό, το παιχνίδι είναι ανοιχτό σε <b>mods</b>: δωμάτια, κομμάτια, χαρακτήρες, λάμπες και ρολόγια ως μοντέλα GLB και JSON, χωρίς ούτε μια γραμμή κώδικα.</p>
+    </div>
+  </div>
+</section>
+
+<section id="modes">
+  <div class="wrap">
+    <div class="eyebrow">Έξι τρόποι να παίξεις</div>
+    <h2>Ένα τραπέζι για κάθε διάθεση.</h2>
+    <div class="modes">
+      <div class="mode"><h3>Παρτίδα</h3><p>Ο αντίπαλός σου, το επίπεδό σου, ο χρόνος σου. Μετά μένετε μόνο εσύ και η σκακιέρα.</p></div>
+      <div class="mode"><h3>Παρτίδα με προπονητή</h3><p>Ο προπονητής σχολιάζει τις στιγμές-κλειδιά, χωρίς να παίζει για σένα.</p></div>
+      <div class="mode"><h3>Μαθήματα</h3><p>Οι κανόνες από το μηδέν, μετά ανοίγματα, παγίδες και τακτικά θέματα, πάνω στη σκακιέρα.</p></div>
+      <div class="mode"><h3>Γρίφοι</h3><p>Φιλτράρισε κατά θέμα, κατά πλευρά ή κατά τις αδυναμίες σου. Η πρόοδός σου αποθηκεύεται.</p></div>
+      <div class="mode"><h3>Δύο παίκτες</h3><p>Στην ίδια οθόνη, αλλάζοντας θέσεις, ή σε τοπικό δίκτυο με διεύθυνση IP.</p></div>
+      <div class="mode"><h3>Ανάλυση</h3><p>Ξαναπαίξε μια αποθηκευμένη παρτίδα ή μια εισαγωγή PGN και δες τι θα μπορούσε να παιχτεί.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tech">
+  <div class="wrap">
+    <div class="eyebrow">Κάτω από το καπό</div>
+    <h2>Για όσους θέλουν να ξέρουν.</h2>
+    <div class="tech">
+      <div class="mode"><h3>Μηχανή κανόνων γραμμένη για το παιχνίδι</h3><p>Μια βιβλιοθήκη C++17 γραμμένη από το μηδέν παράγει τις νόμιμες κινήσεις και διευθύνει την παρτίδα. Ελέγχεται με τα τεστ αναφοράς <i>perft</i>: <b>4.865.609 θέσεις σε βάθος 5 σε λιγότερο από ένα δευτερόλεπτο</b>, χωρίς καμία ασυμφωνία.</p></div>
+      <div class="mode"><h3>Οι Κανονισμοί Σκακιού της FIDE</h3><p>Χωρίς ροκέ από σαχ ή μέσα από απειλούμενο τετράγωνο, αν πασάν (ακόμη και με καρφιτσωμένο πιόνι), υποπροαγωγή, πατ, ματ, νεκρές θέσεις (ανεπαρκές υλικό, αξιωματικοί του ίδιου χρώματος, κλειστές αλυσίδες πιονιών), τριπλή και πενταπλή επανάληψη, κανόνες 50 και 75 κινήσεων. Σε πτώση σημαίας, η παρτίδα είναι ισόπαλη αν ο αντίπαλος δεν μπορεί να κάνει ματ (άρθ. 6.9). Η τριπλή επανάληψη και ο κανόνας των 50 κινήσεων εφαρμόζονται αυτόματα: δεν χρειάζεται να τα διεκδικήσεις.</p></div>
+      <div class="mode"><h3>Το Stockfish κάνει τη σκέψη</h3><p>Οι αποφάσεις του αυτόματου και η ανάλυση προέρχονται από το Stockfish, συγκρατημένο στα εύκολα επίπεδα και απελευθερωμένο στο τελευταίο. Μια αληθινή πρόκληση για όλους, από αρχάριο έως παίκτη συλλόγου.</p></div>
+      <div class="mode"><h3>Ένας κόσμος φτιαγμένος από σενάρια</h3><p>Τα δωμάτια, τα αυτόματα, τα έπιπλα και τα κομμάτια παράγονται από κώδικα, όπως και οι χειρονομίες τους. Αποδίδονται με Godot, έως 144 καρέ ανά δευτερόλεπτο στα κινητά, με ομιλία συντιθέμενη τοπικά, χωρίς λογαριασμό ή σύνδεση.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="trailer">
+  <div class="wrap" style="text-align:center">
+    <div class="eyebrow">Τρέιλερ</div>
+    <h2>Δύο λεπτά, είκοσι δωμάτια, μία αθάνατη παρτίδα.</h2>
+    <p class="lede" style="margin:0 auto">Η Παρτίδα της Όπερας του Μόρφι (Παρίσι, 1858), παιγμένη κίνηση προς κίνηση σε όλο το παιχνίδι.</p>
+    <div class="trailer">
+      <video controls preload="none" poster="img/f3_mat.webp">
+        <source src="video/trailer_en.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section class="band final">
+  <div class="wrap">
+    <h2>Η θέση σου είναι στο τραπέζι.</h2>
+    <p class="lede">Το Chess Automata κυκλοφορεί μεταξύ Δεκεμβρίου 2026 και Ιανουαρίου 2027 για Windows, Linux, Steam Deck και εικονική πραγματικότητα σε PC, καθώς και για Android.</p>
+    <div class="cta">
+      <a class="btn btn-gold" href="STEAM_URL">Πρόσθεσέ το στη λίστα επιθυμιών μου στο Steam</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Chess Automata</span>
+    <span>Φτιαγμένο με Godot · Ανάλυση από το Stockfish (GPL)</span>
+  </div>
+</footer>
+<script>document.querySelector('.nav select').addEventListener('change',function(e){try{localStorage.setItem('lang',e.target.selectedOptions[0].lang)}catch(x){}});</script>
+</body>
+</html>

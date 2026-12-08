@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="lt" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Automata</title>
+<meta name="description" content="3D šachmatų žaidimas prieš automatus, turinčius tikrą charakterį. 27 kambariai, 24 veikėjai, 360 pamokų, 842 galvosūkiai ir variklis, laikantis FIDE šachmatų taisyklių. PC, Steam Deck, PCVR ir Android.">
+<meta property="og:title" content="Chess Automata">
+<meta property="og:description" content="Vienas stalas. Vienas automatas. Tikra šachmatų partija.">
+<meta property="og:image" content="img/poster.webp">
+<link rel="icon" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#120d09; --bg2:#1b140e; --paper:#efe4cf; --ink:#e9dcc4; --muted:#b5a48a;
+  --gold:#d6a85a; --gold2:#f0cf8e; --line:rgba(214,168,90,.22);
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:"Source Sans 3",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 var(--sans);overflow-x:hidden}
+img,video{display:block;max-width:100%}
+a{color:var(--gold2)}
+h1,h2,h3{font-variant-numeric:lining-nums;font-family:var(--serif);font-weight:600;line-height:1.1;margin:0 0 .5em;color:var(--paper)}
+h2{font-size:clamp(34px,5vw,56px)}
+h3{font-size:26px}
+p{margin:0 0 1em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.eyebrow{font:600 13px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.lede{font-size:21px;color:var(--ink);max-width:640px}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;font:600 16px/1 var(--sans);text-decoration:none;transition:transform .15s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn-gold{background:var(--gold);color:#1a120a}
+.btn-gold:hover{background:var(--gold2)}
+.btn-ghost{border:1px solid var(--line);color:var(--paper)}
+.btn-ghost:hover{background:rgba(214,168,90,.1)}
+
+/* Haut de page */
+.nav{position:fixed;inset:0 0 auto;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 24px;background:linear-gradient(#120d09cc,#120d0900)}
+.nav b{font:600 22px var(--serif);color:var(--paper);letter-spacing:.04em}
+.nav a.btn{padding:10px 18px;font-size:14px}
+.hero{position:relative;min-height:min(100svh,1000px);display:flex;align-items:flex-end;overflow:hidden}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#120d0933 0%,#120d0900 40%,#120d09ee 88%,var(--bg) 100%)}
+.hero .wrap{position:relative;z-index:1;padding-bottom:9vh;width:100%}
+.hero h1{font-size:clamp(56px,10vw,128px);letter-spacing:.02em;margin-bottom:.15em;color:var(--gold2);text-shadow:0 2px 30px #000}
+.hero .lede{font-size:clamp(20px,2.4vw,26px);text-shadow:0 1px 12px #000}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin:28px 0 22px}
+.platforms{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* Sections */
+section{padding:clamp(80px,12vw,140px) 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,80px);align-items:center}
+.split.rev>:first-child{order:2}
+.shot{border-radius:10px;overflow:hidden;box-shadow:0 30px 80px -20px #000;border:1px solid var(--line)}
+.shot video,.shot img{width:100%}
+.list{list-style:none;padding:0;margin:24px 0 0}
+.list li{padding:12px 0 12px 30px;border-top:1px solid var(--line);position:relative}
+.list li::before{content:"♞";position:absolute;left:0;color:var(--gold)}
+.band{background:var(--bg2);border-block:1px solid var(--line)}
+
+/* Chiffres */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:48px}
+.stats div{background:var(--bg);padding:26px 20px}
+.stats b{font-variant-numeric:lining-nums;display:block;font:600 44px/1 var(--serif);color:var(--gold2)}
+.stats span{font-size:15px;color:var(--muted)}
+
+/* Galerie */
+.gallery{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:48px}
+.gallery figure{margin:0;position:relative;border-radius:8px;overflow:hidden;grid-column:span 2}
+.gallery figure.big{grid-column:span 3}
+.gallery img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .5s}
+.gallery figure:hover img{transform:scale(1.04)}
+.gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 8px;font-size:14px;background:linear-gradient(#0000,#000c)}
+
+/* Modes */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+.mode{border:1px solid var(--line);border-radius:10px;padding:24px;background:#ffffff05}
+.mode h3{font-size:24px;color:var(--gold2)}
+.mode p{margin:0;color:var(--muted);font-size:16px}
+
+/* Technique */
+.tech{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:40px}
+.tech .mode p{color:var(--ink)}
+code{font-size:.9em;color:var(--gold2)}
+
+/* Bande-annonce */
+.trailer{max-width:1000px;margin:40px auto 0}
+.trailer video{width:100%;border-radius:10px;border:1px solid var(--line)}
+
+/* Fin */
+.final{text-align:center}
+.final .lede{margin:0 auto}
+.final .cta{justify-content:center}
+footer{padding:40px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+
+@media (max-width:860px){
+  .split{grid-template-columns:1fr}
+  .split.rev>:first-child{order:0}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .gallery{grid-template-columns:1fr 1fr}
+  .gallery figure,.gallery figure.big{grid-column:span 1}
+  .modes,.tech{grid-template-columns:1fr}
+}
+@media (max-width:480px){
+  .wrap{padding:0 16px}
+  .nav{padding:12px 16px}
+  .nav a.btn{display:none}
+  .gallery{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .gallery img{transition:none}
+}
+.nav-r{display:flex;gap:10px;align-items:center}
+.nav select{background:#120d09cc;color:var(--paper);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font:14px var(--sans)}
+[dir=rtl] .list li{padding:12px 30px 12px 0}
+[dir=rtl] .list li::before{left:auto;right:0}
+</style>
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="fr" href="fr.html">
+<link rel="alternate" hreflang="de" href="de.html">
+<link rel="alternate" hreflang="es" href="es.html">
+<link rel="alternate" hreflang="it" href="it.html">
+<link rel="alternate" hreflang="pt" href="pt.html">
+<link rel="alternate" hreflang="nl" href="nl.html">
+<link rel="alternate" hreflang="pl" href="pl.html">
+<link rel="alternate" hreflang="cs" href="cs.html">
+<link rel="alternate" hreflang="sk" href="sk.html">
+<link rel="alternate" hreflang="sl" href="sl.html">
+<link rel="alternate" hreflang="hr" href="hr.html">
+<link rel="alternate" hreflang="hu" href="hu.html">
+<link rel="alternate" hreflang="ro" href="ro.html">
+<link rel="alternate" hreflang="bg" href="bg.html">
+<link rel="alternate" hreflang="el" href="el.html">
+<link rel="alternate" hreflang="ru" href="ru.html">
+<link rel="alternate" hreflang="uk" href="uk.html">
+<link rel="alternate" hreflang="lt" href="lt.html">
+<link rel="alternate" hreflang="lv" href="lv.html">
+<link rel="alternate" hreflang="et" href="et.html">
+<link rel="alternate" hreflang="fi" href="fi.html">
+<link rel="alternate" hreflang="sv" href="sv.html">
+<link rel="alternate" hreflang="da" href="da.html">
+<link rel="alternate" hreflang="tr" href="tr.html">
+<link rel="alternate" hreflang="ar" href="ar.html">
+<link rel="alternate" hreflang="hi" href="hi.html">
+<link rel="alternate" hreflang="id" href="id.html">
+<link rel="alternate" hreflang="vi" href="vi.html">
+<link rel="alternate" hreflang="ja" href="ja.html">
+<link rel="alternate" hreflang="ko" href="ko.html">
+<link rel="alternate" hreflang="zh-Hans" href="zh-Hans.html">
+<link rel="alternate" hreflang="zh-Hant" href="zh-Hant.html">
+</head>
+<body>
+
+<nav class="nav">
+  <b>Chess Automata</b>
+  <div class="nav-r">
+    <select aria-label="Kalba" onchange="location.href=this.value"><option value="index.html" lang="en">English</option><option value="fr.html" lang="fr">Français</option><option value="de.html" lang="de">Deutsch</option><option value="es.html" lang="es">Español</option><option value="it.html" lang="it">Italiano</option><option value="pt.html" lang="pt">Português</option><option value="nl.html" lang="nl">Nederlands</option><option value="pl.html" lang="pl">Polski</option><option value="cs.html" lang="cs">Čeština</option><option value="sk.html" lang="sk">Slovenčina</option><option value="sl.html" lang="sl">Slovenščina</option><option value="hr.html" lang="hr">Hrvatski</option><option value="hu.html" lang="hu">Magyar</option><option value="ro.html" lang="ro">Română</option><option value="bg.html" lang="bg">Български</option><option value="el.html" lang="el">Ελληνικά</option><option value="ru.html" lang="ru">Русский</option><option value="uk.html" lang="uk">Українська</option><option value="lt.html" selected lang="lt">Lietuvių</option><option value="lv.html" lang="lv">Latviešu</option><option value="et.html" lang="et">Eesti</option><option value="fi.html" lang="fi">Suomi</option><option value="sv.html" lang="sv">Svenska</option><option value="da.html" lang="da">Dansk</option><option value="tr.html" lang="tr">Türkçe</option><option value="ar.html" lang="ar">العربية</option><option value="hi.html" lang="hi">हिन्दी</option><option value="id.html" lang="id">Bahasa Indonesia</option><option value="vi.html" lang="vi">Tiếng Việt</option><option value="ja.html" lang="ja">日本語</option><option value="ko.html" lang="ko">한국어</option><option value="zh-Hans.html" lang="zh-Hans">简体中文</option><option value="zh-Hant.html" lang="zh-Hant">繁體中文</option></select>
+    <a class="btn btn-gold" href="STEAM_URL">Pageidavimų sąrašas Steam</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <video autoplay muted loop playsinline poster="img/poster.webp" aria-hidden="true">
+    <source src="video/eveil.mp4" type="video/mp4">
+  </video>
+  <div class="wrap">
+    <div class="eyebrow">3D šachmatų žaidimas</div>
+    <h1>Chess Automata</h1>
+    <p class="lede">Stalas, lempa, šachmatų laikrodis. Priešais tave – automatas, kuris paspaudžia tau ranką, mąsto, dvejoja, užsirašo savo ėjimus… ir žaidžia iš tikrųjų.</p>
+    <div class="cta">
+      <a class="btn btn-gold" href="STEAM_URL">Pridėti į pageidavimų sąrašą</a>
+      <a class="btn btn-ghost" href="#trailer">▶ Žiūrėti anonsą</a>
+    </div>
+    <div class="platforms">Windows · Linux · Steam Deck · PCVR · Android — 2026 m. gruodis / 2027 m. sausis</div>
+  </div>
+</header>
+
+<section id="alive">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">Kažkas kitoje lentos pusėje</div>
+      <h2>Tai ne ekranas. Tai priešininkas.</h2>
+      <p class="lede">Šachmatų svetainėje tavo priešininkas yra slapyvardis. Čia jis sėdi prie tavo stalo.</p>
+      <ul class="list">
+        <li>Jis pasveikina tave <b>rankos paspaudimu</b>, ištiesia ranką savo figūrų link, pastato jas ir <b>paspaudžia laikrodį</b>.</li>
+        <li>Jis <b>žiūri į tave</b>, mąsto, o kartais juda kiek sustingusiai arba dvejoja: tai mašina, ir tai jaučiasi.</li>
+        <li>Jis <b>užsirašo kiekvieną ėjimą</b> savo partijos lape, rankoje laikydamas plunksną.</li>
+        <li>Kiekvienas turi vardą, istoriją ir charakterį: Seras Sprocket, Madam Spyruoklė, Kapitonas Nemo, katė Pawsy, Becquerel – branduolinis robotas…</li>
+      </ul>
+    </div>
+    <div class="shot"><img src="img/a2_eveil.webp" alt="Iš medžio ir žalvario pagamintas automatas pabunda priešais žaidėją, lempos šviesoje." loading="lazy"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split rev">
+    <div>
+      <div class="eyebrow">O jei paspausi ant jo…</div>
+      <h2>132 mažos reakcijos, kurias verta atrasti.</h2>
+      <p>Panda iš savo kaukolės išstumia bambuką. Garo gorila švilpia, kai partija pasisuka prieš tave. Sniego vilkas dreba, kol iš jo nosies išauga du varvekliai. Ant bronzinio imperatoriaus nutupia balandžiai.</p>
+      <p class="muted">Žaidimo metu jie elgiasi padoriai. Tarp ėjimų jie turi tau keletą staigmenų.</p>
+    </div>
+    <div class="shot">
+      <video autoplay muted loop playsinline poster="img/j_panda_automaton.webp" aria-label="Panda automatas išstumia teleskopinį bambuką iš savo galvos.">
+        <source src="video/gag.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section id="serious">
+  <div class="wrap split">
+    <div class="shot"><img src="img/analyse.webp" alt="Partijos analizė Aliaskos trobelėje, su ėjimų sąrašu ir kiekvienos pusės tikslumu." loading="lazy"></div>
+    <div>
+      <div class="eyebrow">Rimtai, kai reikia</div>
+      <h2>Žaislo žavesys. Klubo griežtumas.</h2>
+      <p class="lede">Po žalvariu ir krumpliaračiais – tikra šachmatų partija.</p>
+      <ul class="list">
+        <li><b>FIDE atitinkančios taisyklės</b>: rokiruotė, kirtimas praleidžiant, paaukštinimas, patas, negyvos pozicijos, pasikartojimai, 50 ir 75 ėjimų taisyklės, vėliavėlės nukritimas.</li>
+        <li><b>9 lygiai</b>, nuo pradedančiojo iki visos galios Stockfish, arba savi nustatymai.</li>
+        <li><b>Tikras šachmatų laikrodis</b>: nuo 1 iki 30 minučių, su prieaugiu arba be jo. Pasirinktinai – „palietei figūrą, privalai ja eiti“.</li>
+        <li><b>Partijų analizė</b> ir <b>PGN</b> importas: svarbiausi momentai, klaidos, geriausi ėjimai.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split rev">
+    <div>
+      <div class="eyebrow">Mokaisi be nuobodulio</div>
+      <h2>Treneris, kuris rodo, kalba ir paaiškina.</h2>
+      <p>Jis rodo į langelius ir komentuoja partiją balsu. Balsas veikia <b>tavo kompiuteryje, be interneto</b>, o jo tarimas tikrinamas kiekvienai kalbai atskirai.</p>
+      <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+        <div><b>360</b><span>pamokų: debiutai, spąstai, taktika</span></div>
+        <div><b>842</b><span>galvosūkiai, su baltaisiais arba juodaisiais</span></div>
+        <div><b>33</b><span>kalbos, tekstas ir balsas</span></div>
+      </div>
+    </div>
+    <div class="shot"><img src="img/coach.webp" alt="Treneris aiškina, kaip juda figūra, rodydamas į lentos langelius." loading="lazy"></div>
+  </div>
+</section>
+
+<section id="variety">
+  <div class="wrap">
+    <div class="eyebrow">Niekada du kartus tas pats stalas</div>
+    <h2>Keisk aplinką taip, kaip keiti debiutą.</h2>
+    <p class="lede">Šįvakar greita partija traukinio vagone, lyjant lietui. Rytoj ilgas apmąstymas Nautilus salone. Viskas maišosi: kambarys, priešininkas, figūros, lenta, stalas, lempa, laikrodis, paros laikas ir oras.</p>
+
+    <div class="stats">
+      <div><b>27</b><span>kambariai, nuo Aliaskos trobelės iki orbitinės kapsulės</span></div>
+      <div><b>24</b><span>veikėjai ir 109 variantai</span></div>
+      <div><b>58</b><span>figūrų rinkiniai · 42 lentos</span></div>
+      <div><b>18</b><span>stalų · 31 lempa · 12 laikrodžių</span></div>
+    </div>
+
+    <div class="gallery">
+      <figure class="big"><img src="img/salle-nautilus.webp" alt="Nautilus salonas" loading="lazy"><figcaption>Nautilus salonas</figcaption></figure>
+      <figure class="big"><img src="img/salle-wagon.webp" alt="Traukinys" loading="lazy"><figcaption>Traukinys</figcaption></figure>
+      <figure><img src="img/b11_airship.webp" alt="Dirižablis" loading="lazy"><figcaption>Dirižablis</figcaption></figure>
+      <figure><img src="img/b18_yacht.webp" alt="Jachta" loading="lazy"><figcaption>Jachta</figcaption></figure>
+      <figure><img src="img/b16_temple.webp" alt="Nugrimzdusi šventykla" loading="lazy"><figcaption>Nugrimzdusi šventykla</figcaption></figure>
+      <figure><img src="img/salle-orbitale.webp" alt="Orbitinė kapsulė" loading="lazy"><figcaption>Orbitinė kapsulė</figcaption></figure>
+      <figure><img src="img/d2_pluie.webp" alt="Paryžiaus kavinė" loading="lazy"><figcaption>Paryžiaus kavinė</figcaption></figure>
+      <figure><img src="img/salle-abri.webp" alt="Priešatominė slėptuvė" loading="lazy"><figcaption>Priešatominė slėptuvė</figcaption></figure>
+      <figure class="big"><img src="img/d4_orage.webp" alt="Paros laikas ir oras realiuoju laiku" loading="lazy"><figcaption>Paros laikas ir oras realiuoju laiku</figcaption></figure>
+      <figure class="big"><img src="img/c12_glow.webp" alt="Figūros, šviečiančios tamsoje" loading="lazy"><figcaption>Figūros, šviečiančios tamsoje</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split">
+    <div class="shot"><img src="img/k_pieces.webp" alt="Dirbtuvės Pagal užsakymą: figūrų, medžiagų ir spalvų pasirinkimas." loading="lazy"></div>
+    <div>
+      <div class="eyebrow">Pagal užsakymą</div>
+      <h2>Tavo rinkinys, tavo medžiagos, tavo šviesa.</h2>
+      <p>Žaisk ir atrakink dirbtuves: rinkis iš <b>178 medžiagų</b>, nuo aukso iki neono, per jadė, porcelianą ir raudonmedį, savo figūroms, lentai, stalui ir laikrodžiui. Sureguliuok lempą: ryškumą, spalvą, kryptį.</p>
+      <p>Taip pat pasirenki <b>savo išvaizdą</b>: tavo rankos ir kūnas prie stalo keičiasi kartu su ja.</p>
+      <p class="muted">O jei to neužtenka, žaidimas atviras <b>modifikacijoms</b>: kambariai, figūros, veikėjai, lempos ir laikrodžiai kaip GLB modeliai ir JSON, be nė vienos kodo eilutės.</p>
+    </div>
+  </div>
+</section>
+
+<section id="modes">
+  <div class="wrap">
+    <div class="eyebrow">Šeši būdai žaisti</div>
+    <h2>Stalas kiekvienai nuotaikai.</h2>
+    <div class="modes">
+      <div class="mode"><h3>Partija</h3><p>Tavo priešininkas, tavo lygis, tavo laiko kontrolė. Tada lieka tik tu ir lenta.</p></div>
+      <div class="mode"><h3>Partija su treneriu</h3><p>Treneris komentuoja svarbiausius momentus, nežaisdamas už tave.</p></div>
+      <div class="mode"><h3>Pamokos</h3><p>Taisyklės nuo nulio, paskui debiutai, spąstai ir taktinės temos, rodomos lentoje.</p></div>
+      <div class="mode"><h3>Galvosūkiai</h3><p>Filtruok pagal temą, pusę ar savo silpnąsias vietas. Tavo progresas išsaugomas.</p></div>
+      <div class="mode"><h3>Du žaidėjai</h3><p>Tame pačiame ekrane, keičiantis vietomis, arba vietiniu tinklu pagal IP adresą.</p></div>
+      <div class="mode"><h3>Analizė</h3><p>Peržiūrėk išsaugotą partiją arba PGN importą ir pamatyk, ką dar buvo galima sužaisti.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tech">
+  <div class="wrap">
+    <div class="eyebrow">Po gaubtu</div>
+    <h2>Tiems, kurie nori žinoti.</h2>
+    <div class="tech">
+      <div class="mode"><h3>Šiam žaidimui parašytas taisyklių variklis</h3><p>C++17 biblioteka, parašyta nuo nulio, generuoja legalius ėjimus ir teisėjauja partijai. Ji tikrinama pagal etaloninius <i>perft</i> testus: <b>4 865 609 pozicijos 5 ėjimų gylyje per mažiau nei sekundę</b>, be jokio neatitikimo.</p></div>
+      <div class="mode"><h3>FIDE šachmatų taisyklės</h3><p>Jokios rokiruotės iš šacho ar per atakuojamą langelį, kirtimas praleidžiant (net kai figūra surišta), paaukštinimas į silpnesnę figūrą, patas, matas, negyvos pozicijos (nepakankama medžiaga, vienos spalvos rikiai, užstrigusios pėstininkų sienos), trigubas ir penkiagubas pasikartojimas, 50 ir 75 ėjimų taisyklės. Nukritus vėliavėlei partija baigiasi lygiosiomis, jei priešininkas negali duoti mato (6.9 str.). Trigubas pasikartojimas ir 50 ėjimų taisyklė taikomi automatiškai: nereikia jų reikalauti.</p></div>
+      <div class="mode"><h3>Mąsto Stockfish</h3><p>Automato sprendimai ir analizė gaunami iš Stockfish, pristabdomo lengvuose lygiuose ir paleidžiamo visu pajėgumu paskutiniame. Tikras iššūkis visiems, nuo pradedančiojo iki klubo žaidėjo.</p></div>
+      <div class="mode"><h3>Skriptų pastatytas pasaulis</h3><p>Kambariai, automatai, baldai ir figūros generuojami kodu, kaip ir jų gestai. Atvaizduojama naudojant Godot, iki 144 kadrų per sekundę telefonuose, kalba sintetinama vietoje, nereikia nei paskyros, nei ryšio.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="trailer">
+  <div class="wrap" style="text-align:center">
+    <div class="eyebrow">Anonsas</div>
+    <h2>Dvi minutės, dvidešimt kambarių, viena nemirtinga partija.</h2>
+    <p class="lede" style="margin:0 auto">Morphy Operos partija (Paryžius, 1858), sužaista ėjimas po ėjimo visame žaidime.</p>
+    <div class="trailer">
+      <video controls preload="none" poster="img/f3_mat.webp">
+        <source src="video/trailer_en.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section class="band final">
+  <div class="wrap">
+    <h2>Tavo vieta prie stalo.</h2>
+    <p class="lede">Chess Automata pasirodys tarp 2026 m. gruodžio ir 2027 m. sausio Windows, Linux, Steam Deck ir PC virtualioje realybėje, taip pat Android.</p>
+    <div class="cta">
+      <a class="btn btn-gold" href="STEAM_URL">Įtraukti į Steam pageidavimų sąrašą</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Chess Automata</span>
+    <span>Sukurta su Godot · Analizė – Stockfish (GPL)</span>
+  </div>
+</footer>
+<script>document.querySelector('.nav select').addEventListener('change',function(e){try{localStorage.setItem('lang',e.target.selectedOptions[0].lang)}catch(x){}});</script>
+</body>
+</html>
