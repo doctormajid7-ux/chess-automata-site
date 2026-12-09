@@ -89,5 +89,6 @@
   "final.title": "Din plats är vid bordet.",
   "final.lede": "Chess Automata släpps mellan december 2026 och januari 2027 på Windows, Linux, Steam Deck och PCVR, samt på Android.",
   "final.wishlist": "Lägg till i min Steam-önskelista",
-  "footer.credits": "Gjord med Godot · Analys av Stockfish (GPL)"
+  "footer.credits": "Gjord med Godot · Analys av Stockfish (GPL)",
+  "footer.privacy": "Integritetspolicy"
 }

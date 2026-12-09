@@ -89,5 +89,6 @@
   "final.title": "Tavo vieta prie stalo.",
   "final.lede": "Chess Automata pasirodys tarp 2026 m. gruodžio ir 2027 m. sausio Windows, Linux, Steam Deck ir PC virtualioje realybėje, taip pat Android.",
   "final.wishlist": "Įtraukti į Steam pageidavimų sąrašą",
-  "footer.credits": "Sukurta su Godot · Analizė – Stockfish (GPL)"
+  "footer.credits": "Sukurta su Godot · Analizė – Stockfish (GPL)",
+  "footer.privacy": "Privatumo politika"
 }

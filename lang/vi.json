@@ -89,5 +89,6 @@
   "final.title": "Chỗ của bạn là ở bàn cờ.",
   "final.lede": "Chess Automata ra mắt trong khoảng tháng 12/2026 đến tháng 1/2027 trên Windows, Linux, Steam Deck và thực tế ảo trên PC, cùng với Android.",
   "final.wishlist": "Thêm vào danh sách ước Steam của tôi",
-  "footer.credits": "Làm bằng Godot · Phân tích bởi Stockfish (GPL)"
+  "footer.credits": "Làm bằng Godot · Phân tích bởi Stockfish (GPL)",
+  "footer.privacy": "Chính sách quyền riêng tư"
 }

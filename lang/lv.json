@@ -89,5 +89,6 @@
   "final.title": "Tava vieta ir pie galda.",
   "final.lede": "Chess Automata iznāks laikā no 2026. gada decembra līdz 2027. gada janvārim platformās Windows, Linux, Steam Deck un PC virtuālajā realitātē, kā arī Android.",
   "final.wishlist": "Pievienot Steam vēlmju sarakstam",
-  "footer.credits": "Veidots ar Godot · Analīze ar Stockfish (GPL)"
+  "footer.credits": "Veidots ar Godot · Analīze ar Stockfish (GPL)",
+  "footer.privacy": "Privātuma politika"
 }

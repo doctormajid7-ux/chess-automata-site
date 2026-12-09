@@ -97,6 +97,8 @@ code{font-size:.9em;color:var(--gold2)}
 .final .cta{justify-content:center}
 footer{padding:40px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
+footer a:hover{color:var(--gold2)}
 
 @media (max-width:860px){
   .split{grid-template-columns:1fr}
@@ -343,6 +345,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
   <div class="wrap">
     <span>© 2026 Chess Automata</span>
     <span>Godot製 · 分析：Stockfish（GPL）</span>
+    <span><a href="privacy.html">プライバシーポリシー</a></span>
   </div>
 </footer>
 <script>document.querySelector('.nav select').addEventListener('change',function(e){try{localStorage.setItem('lang',e.target.selectedOptions[0].lang)}catch(x){}});</script>

@@ -89,5 +89,6 @@
   "final.title": "你的位子就在桌边。",
   "final.lede": "Chess Automata 将在 2026 年 12 月到 2027 年 1 月之间推出，登陆 Windows、Linux、Steam Deck 和 PC 虚拟现实，还有 Android。",
   "final.wishlist": "加入我的 Steam 愿望单",
-  "footer.credits": "用 Godot 制作 · 分析由 Stockfish 提供（GPL）"
+  "footer.credits": "用 Godot 制作 · 分析由 Stockfish 提供（GPL）",
+  "footer.privacy": "隐私政策"
 }

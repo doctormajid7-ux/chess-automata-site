@@ -89,5 +89,6 @@
   "final.title": "Il tuo posto è al tavolo.",
   "final.lede": "Chess Automata esce tra dicembre 2026 e gennaio 2027 su Windows, Linux, Steam Deck e in realtà virtuale su PC, oltre che su Android.",
   "final.wishlist": "Aggiungi alla mia lista dei desideri Steam",
-  "footer.credits": "Fatto con Godot · Analisi di Stockfish (GPL)"
+  "footer.credits": "Fatto con Godot · Analisi di Stockfish (GPL)",
+  "footer.privacy": "Informativa sulla privacy"
 }

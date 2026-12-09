@@ -89,5 +89,6 @@
   "final.title": "Tvoj stol je za mizo.",
   "final.lede": "Chess Automata izide med decembrom 2026 in januarjem 2027 za Windows, Linux, Steam Deck in virtualno resničnost na PC ter za Android.",
   "final.wishlist": "Dodaj na moj seznam želja na Steamu",
-  "footer.credits": "Narejeno z Godotom · Analiza s Stockfishom (GPL)"
+  "footer.credits": "Narejeno z Godotom · Analiza s Stockfishom (GPL)",
+  "footer.privacy": "Politika zasebnosti"
 }

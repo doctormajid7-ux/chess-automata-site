@@ -89,5 +89,6 @@
   "final.title": "तुम्हारी जगह मेज़ पर है।",
   "final.lede": "Chess Automata दिसंबर 2026 और जनवरी 2027 के बीच Windows, Linux, Steam Deck और PC वर्चुअल रियलिटी पर, साथ ही Android पर आ रहा है।",
   "final.wishlist": "मेरी Steam विशलिस्ट में जोड़ें",
-  "footer.credits": "Godot से बनाया गया · Stockfish द्वारा विश्लेषण (GPL)"
+  "footer.credits": "Godot से बनाया गया · Stockfish द्वारा विश्लेषण (GPL)",
+  "footer.privacy": "गोपनीयता नीति"
 }

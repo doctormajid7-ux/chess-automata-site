@@ -89,5 +89,6 @@
   "final.title": "Locul tău e la masă.",
   "final.lede": "Chess Automata apare între decembrie 2026 și ianuarie 2027 pe Windows, Linux, Steam Deck și în realitate virtuală pe PC, precum și pe Android.",
   "final.wishlist": "Adaugă pe lista mea de dorințe Steam",
-  "footer.credits": "Făcut cu Godot · Analiză de Stockfish (GPL)"
+  "footer.credits": "Făcut cu Godot · Analiză de Stockfish (GPL)",
+  "footer.privacy": "Politica de confidențialitate"
 }

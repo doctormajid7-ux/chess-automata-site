@@ -89,5 +89,6 @@
   "final.title": "Paikkasi on pöydän ääressä.",
   "final.lede": "Chess Automata ilmestyy joulukuun 2026 ja tammikuun 2027 välisenä aikana Windowsille, Linuxille, Steam Deckille ja PC-virtuaalitodellisuuteen sekä Androidille.",
   "final.wishlist": "Lisää Steam-toivelistalleni",
-  "footer.credits": "Tehty Godotilla · Analyysi Stockfishillä (GPL)"
+  "footer.credits": "Tehty Godotilla · Analyysi Stockfishillä (GPL)",
+  "footer.privacy": "Tietosuojakäytäntö"
 }

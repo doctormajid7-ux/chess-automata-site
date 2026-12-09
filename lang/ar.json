@@ -89,5 +89,6 @@
   "final.title": "مقعدك عند الطاولة.",
   "final.lede": "تطرح Chess Automata بين ديسمبر 2026 ويناير 2027 على Windows وLinux وSteam Deck والواقع الافتراضي على الحاسوب، وكذلك على Android.",
   "final.wishlist": "أضفها إلى قائمة رغباتي على Steam",
-  "footer.credits": "صُنعت بـGodot · التحليل بـStockfish (GPL)"
+  "footer.credits": "صُنعت بـGodot · التحليل بـStockfish (GPL)",
+  "footer.privacy": "سياسة الخصوصية"
 }

@@ -89,5 +89,6 @@
   "final.title": "Masadaki yerin senin.",
   "final.lede": "Chess Automata, Aralık 2026 ile Ocak 2027 arasında Windows, Linux, Steam Deck ve PC sanal gerçekliğinde, ayrıca Android’de çıkıyor.",
   "final.wishlist": "Steam istek listeme ekle",
-  "footer.credits": "Godot ile yapıldı · Analiz: Stockfish (GPL)"
+  "footer.credits": "Godot ile yapıldı · Analiz: Stockfish (GPL)",
+  "footer.privacy": "Gizlilik politikası"
 }

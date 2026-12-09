@@ -89,5 +89,6 @@
   "final.title": "A helyed az asztalnál van.",
   "final.lede": "A Chess Automata 2026 decembere és 2027 januárja között jelenik meg Windowsra, Linuxra, Steam Deckre és PC-s virtuális valóságra, valamint Androidra.",
   "final.wishlist": "Hozzáadás a Steam kívánságlistámhoz",
-  "footer.credits": "Készült Godottal · Elemzés: Stockfish (GPL)"
+  "footer.credits": "Készült Godottal · Elemzés: Stockfish (GPL)",
+  "footer.privacy": "Adatvédelmi szabályzat"
 }

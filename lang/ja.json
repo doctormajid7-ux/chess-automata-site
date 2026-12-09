@@ -89,5 +89,6 @@
   "final.title": "あなたの席は、テーブルに用意されている。",
   "final.lede": "Chess Automataは2026年12月から2027年1月にかけて、Windows、Linux、Steam Deck、PC向けバーチャルリアリティ、そしてAndroidで登場する。",
   "final.wishlist": "Steamのウィッシュリストに追加",
-  "footer.credits": "Godot製 · 分析：Stockfish（GPL）"
+  "footer.credits": "Godot製 · 分析：Stockfish（GPL）",
+  "footer.privacy": "プライバシーポリシー"
 }

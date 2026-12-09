@@ -89,5 +89,6 @@
   "final.title": "Η θέση σου είναι στο τραπέζι.",
   "final.lede": "Το Chess Automata κυκλοφορεί μεταξύ Δεκεμβρίου 2026 και Ιανουαρίου 2027 για Windows, Linux, Steam Deck και εικονική πραγματικότητα σε PC, καθώς και για Android.",
   "final.wishlist": "Πρόσθεσέ το στη λίστα επιθυμιών μου στο Steam",
-  "footer.credits": "Φτιαγμένο με Godot · Ανάλυση από το Stockfish (GPL)"
+  "footer.credits": "Φτιαγμένο με Godot · Ανάλυση από το Stockfish (GPL)",
+  "footer.privacy": "Πολιτική απορρήτου"
 }
